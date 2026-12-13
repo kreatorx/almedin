@@ -239,6 +239,11 @@
       font-weight: 700;
       color: var(--text);
       line-height: 1.2;
+      transition: opacity 0.15s ease;
+    }
+
+    .result-title.muted-title {
+      color: #94a3b8;
     }
 
     .result-title small {
@@ -249,16 +254,21 @@
       margin-top: 2px;
     }
 
+    .result-title.muted-title small {
+      color: #94a3b8;
+    }
+
     .val-card {
       border-radius: 8px;
       padding: 9px 12px;
       border: 2px solid;
+      min-height: 70px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       cursor: pointer;
       position: relative;
-      transition: transform 0.08s ease;
+      transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
     }
 
     .val-card:active {
@@ -280,6 +290,16 @@
     .val-card.disabled {
       opacity: 0.55;
       cursor: not-allowed;
+    }
+
+    /* Prazna siva polja za sidrenje kod mreža */
+    .val-card.empty-mesh {
+      border-color: #cbd5e1;
+      background: #e2e8f0;
+      color: transparent;
+      cursor: default;
+      user-select: none;
+      pointer-events: none;
     }
 
     .val-card .cond {
@@ -405,6 +425,16 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .adv-group-title small {
+      font-size: 0.69rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: none;
+      letter-spacing: 0;
     }
 
     .adv-grid {
@@ -465,6 +495,7 @@
       accent-color: var(--primary);
       width: 14px;
       height: 14px;
+      cursor: pointer;
     }
 
     .sub-box {
@@ -482,10 +513,30 @@
       line-height: 1.3;
     }
 
-    .alpha-results {
+    /* Manual alpha bar & editable alpha badges */
+    .manual-alpha-bar {
       margin-top: 10px;
-      padding-top: 10px;
+      padding-top: 9px;
       border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .manual-alpha-bar small {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .manual-alpha-bar small.active-manual {
+      color: var(--primary);
+    }
+
+    .alpha-results {
+      margin-top: 7px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 6px;
@@ -495,8 +546,14 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 6px 5px;
+      padding: 5px 5px;
       text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .alpha-badge.editable {
+      border-color: #93c5fd;
+      background: #eff6ff;
     }
 
     .alpha-badge.total {
@@ -513,6 +570,7 @@
       font-size: 0.68rem;
       font-weight: 600;
       color: var(--muted);
+      margin-bottom: 2px;
     }
 
     .alpha-badge .a-val {
@@ -520,7 +578,34 @@
       font-size: 0.88rem;
       font-weight: 800;
       color: var(--text);
-      margin-top: 1px;
+      line-height: 1.3;
+    }
+
+    .alpha-input {
+      width: 100%;
+      text-align: center;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--primary);
+      border-radius: 4px;
+      padding: 2px 3px;
+    }
+
+    .alpha-input:disabled {
+      background: transparent;
+      border-color: transparent;
+      color: var(--text);
+      opacity: 1;
+      -webkit-text-fill-color: var(--text);
+      cursor: default;
+      padding: 2px 0;
+    }
+
+    .alpha-input:focus {
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(29, 78, 216, 0.2);
     }
 
     .alpha-note {
@@ -662,6 +747,7 @@
       padding: 5px 6px;
       border-radius: 6px;
       border-width: 1.5px;
+      min-height: 50px;
     }
 
     body.compact-mode .val-card .cond {
@@ -706,7 +792,11 @@
       font-size: 0.66rem;
     }
 
-    body.compact-mode .adv-grid,
+    body.compact-mode .adv-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px;
+    }
+
     body.compact-mode .adv-grid-2 {
       grid-template-columns: 1fr;
       gap: 5px;
@@ -739,8 +829,9 @@
       font-size: 0.58rem;
     }
 
-    body.compact-mode .alpha-badge .a-val {
-      font-size: 0.76rem;
+    body.compact-mode .alpha-badge .a-val,
+    body.compact-mode .alpha-input {
+      font-size: 0.75rem;
     }
 
     body.compact-mode .alpha-note {
@@ -794,6 +885,7 @@
 
       .val-card {
         padding: 7px 8px;
+        min-height: 60px;
       }
 
       .val-card .main-val {
@@ -856,17 +948,17 @@
       <div class="error-banner" id="errorBanner"></div>
 
       <div class="result-row">
-        <div class="result-title">
+        <div class="result-title" id="anchorRowTitle">
           Sidrenje
           <small id="anchorFormulaLabel">l<sub>b,rqd</sub></small>
         </div>
         <div class="val-card good" id="cardAnchorGood" title="Klikni za kopiranje (cm)">
-          <span class="cond">Dobri uslovi (η₁ = 1.0)</span>
+          <span class="cond" id="anchorGoodCond">Dobri uslovi (η₁ = 1.0)</span>
           <span class="main-val" id="anchorGoodMain">—</span>
           <span class="sec-val" id="anchorGoodSub">—</span>
         </div>
         <div class="val-card bad" id="cardAnchorBad" title="Klikni za kopiranje (cm)">
-          <span class="cond">Loši uslovi (η₁ = 0.7)</span>
+          <span class="cond" id="anchorBadCond">Loši uslovi (η₁ = 0.7)</span>
           <span class="main-val" id="anchorBadMain">—</span>
           <span class="sec-val" id="anchorBadSub">—</span>
         </div>
@@ -928,10 +1020,44 @@
           </div>
         </div>
 
-        <!-- Grupa 2: Način sidrenja (alpha 1, alpha 2, alpha 4 i kombinacija 1*4) -->
+        <!-- Grupa 2: Geometrija zaštitnih slojeva i razmaka (c, c1, a, s, s0 -> cd) -->
         <div class="adv-group">
           <div class="adv-group-title">
-            <span>Način sidrenja i zaštitni sloj (α₁, α₂, α₄)</span>
+            <span>Zaštitni slojevi i razmaci [mm] (Sl. 8.3 i Tab. 8.3DE)</span>
+            <small id="cdFormulaHint">c<sub>d</sub> = min(a/2; c₁; c)</small>
+          </div>
+          <div class="adv-grid">
+            <div class="adv-field">
+              <label for="cInput">c (zašt. sloj u ravni povijanja)</label>
+              <input type="number" id="cInput" min="0" max="400" step="1" value="25" />
+            </div>
+            <div class="adv-field">
+              <label for="c1Input">c₁ (bočni zaštitni sloj)</label>
+              <input type="number" id="c1Input" min="0" max="400" step="1" value="25" />
+            </div>
+            <div class="adv-field">
+              <label for="aInput">a (svijetli razmak šipki/preklopa)</label>
+              <input type="number" id="aInput" min="0" max="1000" step="5" value="40" />
+            </div>
+            <div class="adv-field">
+              <label for="sInput">s (osovinski razmak preklopa)</label>
+              <input type="number" id="sInput" min="0" max="1000" step="5" value="80" />
+            </div>
+            <div class="adv-field">
+              <label for="s0Input">s₀ (osa krajnjeg preklopa do ruba)</label>
+              <input type="number" id="s0Input" min="0" max="500" step="5" value="40" />
+            </div>
+            <div class="adv-field">
+              <label for="cdInput">c<sub>d</sub> (mjerodavni zašt. sloj)</label>
+              <input type="number" id="cdInput" min="0" max="400" step="1" value="20" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Grupa 3: Način sidrenja (alpha 1, alpha 2, alpha 4 i kombinacija 1*4) -->
+        <div class="adv-group">
+          <div class="adv-group-title">
+            <span>Način sidrenja i zavarene poprečne šipke (α₁, α₂, α₄)</span>
           </div>
           <div class="adv-grid-2">
             <div class="adv-field">
@@ -943,53 +1069,53 @@
               </select>
             </div>
             <div class="adv-field">
-              <label for="cdInput">Zaštitni sloj c<sub>d</sub> [mm] (α₂ = 1.0 po pravilu)</label>
-              <input type="number" id="cdInput" min="0" max="400" step="1" value="50" />
+              <label for="weldedMode">Zavarene poprečne šipke na ≥ 5Ø od l<sub>b,eq</sub> (α₄)</label>
+              <select id="weldedMode">
+                <option value="none" selected>Nema zavarene poprečne šipke (α₄ = 1.0)</option>
+                <option value="one">Min. 1 zavarena poprečna šipka (α₄ = 0.7)</option>
+                <option value="two">Min. 2 zavarene šipke unutar l<sub>b,rqd</sub> (α₄ = 0.5)*</option>
+              </select>
             </div>
           </div>
 
           <!-- Dodatni uslovi za kuku / petlju (Fusnote 1 i 2) -->
           <div class="sub-box hidden" id="hookOptionsBox">
             <label class="check-inline">
-              <input type="checkbox" id="bendAllConditions" checked />
-              Ispunjeni svi uslovi fusnote 1: c<sub>d</sub> ≥ 3Ø + poprečni pritisak + gusto uzengijanje
+              <input type="checkbox" id="bendPressureStirrups" checked />
+              Postoji poprečni pritisak i gusto pokrivanje uzengijama (uz uslov c<sub>d</sub> ≥ 3Ø iz gornjeg polja)
             </label>
             <div class="adv-grid-2 hidden" id="loopMandrelRow" style="margin-top:6px;">
               <div class="adv-field">
                 <label for="mandrelDInput">Prečnik savijanja petlje D [mm] (fusnota 2: D ≥ 15Ø)</label>
-                <input type="number" id="mandrelDInput" min="0" max="1500" step="5" value="160" />
+                <input type="number" id="mandrelDInput" min="0" max="1500" step="5" value="240" />
               </div>
               <div class="sub-box-hint" style="align-self:center;">
-                Ako je D ≥ 15Ø i c<sub>d</sub> &gt; 3Ø (uz uslove fusnote 1), α₁ = 0.5.
+                Ako je D ≥ 15Ø i c<sub>d</sub> &gt; 3Ø (uz poprečni pritisak i uzengije), α₁ = 0.5.
               </div>
             </div>
           </div>
 
-          <!-- Zavarene poprečne šipke (alpha 4) -->
-          <div class="sub-box" style="margin-top:7px;">
+          <!-- Dodatni uslovi za 2 zavarene poprečne šipke (Fusnota 4) -->
+          <div class="sub-box hidden" id="weldedTwoBox">
             <div class="adv-grid-2">
               <div class="adv-field">
-                <label for="weldedMode">Zavarene poprečne šipke na ≥ 5Ø od l<sub>b,eq</sub> (α₄)</label>
-                <select id="weldedMode">
-                  <option value="none" selected>Nema zavarene poprečne šipke (α₄ = 1.0)</option>
-                  <option value="one">Min. 1 zavarena poprečna šipka (α₄ = 0.7)</option>
-                  <option value="two">Min. 2 zavarene šipke unutar l<sub>b,rqd</sub> (α₄ = 0.5)*</option>
-                </select>
+                <label for="weldedSpacingInput">Razmak zavarenih šipki s<sub>w</sub> [mm] (5Ø/50 ≤ s<sub>w</sub> &lt; 100)</label>
+                <input type="number" id="weldedSpacingInput" min="10" max="500" step="5" value="80" />
               </div>
-              <div class="adv-field hidden" id="doubleBarBox">
+              <div class="adv-field">
                 <label class="check-inline" style="margin-top:14px;">
                   <input type="checkbox" id="isDoubleBar" />
                   Dupla šipka (svežanj, dozvoljeno do Ø12 mm)
                 </label>
               </div>
             </div>
-            <div class="sub-box-hint" id="weldedHint">
-              *α₄ = 0.5 važi samo za zatezanje, pravi kraj, razmak zavarenih šipki 5Ø (odn. 50 mm) ≤ s &lt; 100 mm i Ø ≤ 16 mm (Ø ≤ 12 mm za duple šipke).
+            <div class="sub-box-hint">
+              *α₄ = 0.5 važi za zatezanje, pravi kraj, min. 2 zavarene šipke unutar l<sub>b,rqd</sub> (max(5Ø; 50 mm) ≤ s<sub>w</sub> &lt; 100 mm) i Ø ≤ 16 mm (Ø ≤ 12 mm za duple šipke).
             </div>
           </div>
         </div>
 
-        <!-- Grupa 3: Poprečna armatura (alpha 3) i Poprečni pritisak (alpha 5) -->
+        <!-- Grupa 4: Poprečna armatura (alpha 3) i Poprečni pritisak (alpha 5) -->
         <div class="adv-group">
           <div class="adv-group-title">
             <span>Poprečna armatura (α₃) i poprečni pritisak (α₅)</span>
@@ -1029,16 +1155,14 @@
               <label for="pressureInput">Poprečni pritisak p [N/mm² = MPa]</label>
               <input type="number" id="pressureInput" min="0" max="25" step="0.1" value="0.0" />
             </div>
-            <div class="adv-field hidden" id="lapSpacingField">
-              <label class="check-inline" style="margin-top:14px;">
-                <input type="checkbox" id="lapSLe10d" />
-                Preklop sa osovinskim razmakom s ≤ 10Ø (tad α₅ = 1.0)
-              </label>
+            <div class="adv-field hidden" id="alpha5SpacingInfoField">
+              <label>Uslov za preklop (s iz gornjeg polja)</label>
+              <div class="sub-box-hint" id="alpha5SpacingStatus" style="margin-top:2px;"></div>
             </div>
           </div>
         </div>
 
-        <!-- Grupa 4: Preklop šipki (alpha 6) i Preklop mreža (alpha 7) -->
+        <!-- Grupa 5: Preklop šipki (alpha 6) i Preklop mreža (alpha 7) -->
         <div class="adv-group">
           <div class="adv-group-title">
             <span id="lapGroupTitle">Koeficijent udjela preklopa (α₆)</span>
@@ -1055,14 +1179,9 @@
                 </select>
               </div>
               <div class="adv-field">
-                <label class="check-inline" style="margin-top:14px;">
-                  <input type="checkbox" id="lapWideSpacing" />
-                  Veliki razmak: a ≥ 8Ø i c₁ ≥ 4Ø (odn. s ≥ 10Ø i s₀ ≥ 5Ø)
-                </label>
+                <label>Uslov razmaka (a, c₁ ili s, s₀)</label>
+                <div class="sub-box-hint" id="alpha6SpacingStatus" style="margin-top:2px;"></div>
               </div>
-            </div>
-            <div class="sub-box-hint">
-              Fusnote 1 i 2 (Tab. 8.3DE): Pri velikom razmaku preklopa α₆ se smanjuje (1.2→1.0; 1.4→1.0; 2.0→1.4). Za pritisak α₆ = 1.0.
             </div>
           </div>
 
@@ -1087,8 +1206,51 @@
           </div>
         </div>
 
-        <!-- Prikaz svih izračunatih alfa koeficijenata -->
-        <div class="alpha-results" id="alphaResults"></div>
+        <!-- Checkbox za ručni unos iznad alfa vrijednosti -->
+        <div class="manual-alpha-bar">
+          <label class="check-inline" style="margin-top:0;">
+            <input type="checkbox" id="manualAlphaToggle" />
+            Ručni unos
+          </label>
+          <small id="manualAlphaHint">Automatski proračun α koeficijenata</small>
+        </div>
+
+        <!-- Prikaz / editovanje alfa koeficijenata -->
+        <div class="alpha-results" id="alphaResults">
+          <div class="alpha-badge" id="badgeA1">
+            <span class="a-name">α₁ (oblik)</span>
+            <input type="number" class="alpha-input" id="valA1" step="0.05" min="0" max="5" value="1.00" disabled />
+          </div>
+          <div class="alpha-badge" id="badgeA2">
+            <span class="a-name">α₂ (c<sub>d</sub>)</span>
+            <input type="number" class="alpha-input" id="valA2" step="0.05" min="0" max="5" value="1.00" disabled />
+          </div>
+          <div class="alpha-badge" id="badgeA3">
+            <span class="a-name">α₃ (pop. arm.)</span>
+            <input type="number" class="alpha-input" id="valA3" step="0.05" min="0" max="5" value="1.00" disabled />
+          </div>
+          <div class="alpha-badge" id="badgeA4">
+            <span class="a-name">α₄ (zavar.)</span>
+            <input type="number" class="alpha-input" id="valA4" step="0.05" min="0" max="5" value="1.00" disabled />
+          </div>
+          <div class="alpha-badge" id="badgeA5">
+            <span class="a-name">α₅ (pritisak)</span>
+            <input type="number" class="alpha-input" id="valA5" step="0.05" min="0" max="5" value="1.00" disabled />
+          </div>
+          <div class="alpha-badge" id="badgeA6">
+            <span class="a-name">α₆ (preklop)</span>
+            <input type="number" class="alpha-input" id="valA6" step="0.05" min="0" max="5" value="2.00" disabled />
+          </div>
+          <div class="alpha-badge" id="badgeA7">
+            <span class="a-name">α₇ (mreža)</span>
+            <input type="number" class="alpha-input" id="valA7" step="0.05" min="0" max="5" value="1.00" disabled />
+          </div>
+          <div class="alpha-badge total" id="badgeATotal">
+            <span class="a-name">∏α (sidrenje)</span>
+            <span class="a-val" id="valATotal">1.00</span>
+          </div>
+        </div>
+
         <div class="alpha-note" id="alphaNote"></div>
       </div>
     </div>
@@ -1149,7 +1311,9 @@
       d: 16,
       selectedLabel: "Ø16 mm",
       meshDesc: "",
-      advanced: false
+      advanced: false,
+      manualAlpha: false,
+      cdCustom: false
     };
 
     const FYK = 500;
@@ -1160,6 +1324,11 @@
       return Math.min(max, Math.max(min, val));
     }
 
+    function numVal(id, fallback = 0) {
+      const v = parseFloat(document.getElementById(id).value);
+      return Number.isFinite(v) ? Math.max(0, v) : fallback;
+    }
+
     function barAreaCm2(dMm) {
       return (Math.PI * Math.pow(dMm / 10, 2)) / 4;
     }
@@ -1168,10 +1337,35 @@
       return Q_MESHES.find((m) => m.code === code) || R_MESHES.find((m) => m.code === code);
     }
 
+    function computeCdFromGeometry() {
+      const shape = document.getElementById("barShape").value;
+      const c = numVal("cInput", 25);
+      const c1 = numVal("c1Input", 25);
+      const a = numVal("aInput", 40);
+
+      if (shape === "straight") {
+        document.getElementById("cdFormulaHint").innerHTML = "c<sub>d</sub> = min(a/2; c₁; c)";
+        return Math.min(a / 2, c1, c);
+      } else if (shape === "hook") {
+        document.getElementById("cdFormulaHint").innerHTML = "c<sub>d</sub> = min(a/2; c₁)";
+        return Math.min(a / 2, c1);
+      } else {
+        document.getElementById("cdFormulaHint").innerHTML = "c<sub>d</sub> = c";
+        return c;
+      }
+    }
+
+    function syncCdField(forceAuto = false) {
+      if (forceAuto || !state.cdCustom) {
+        const cdAuto = computeCdFromGeometry();
+        document.getElementById("cdInput").value = Number.isInteger(cdAuto) ? cdAuto : cdAuto.toFixed(1);
+      }
+    }
+
     function syncDefaultsForSelection() {
       const d = state.d;
-      document.getElementById("cdInput").value = Math.max(30, 3 * d + 5);
       document.getElementById("mandrelDInput").value = 15 * d;
+      syncCdField(false);
 
       if (state.mode === "mesh") {
         const m = getMeshObj(state.meshCode);
@@ -1189,6 +1383,23 @@
         document.getElementById("asUsvLabel").innerHTML = "A<sub>s,usv</sub> [cm²]";
         document.getElementById("asPotInput").value = asBar.toFixed(2);
         document.getElementById("asUsvInput").value = asBar.toFixed(2);
+      }
+    }
+
+    function setManualAlphaInputsEnabled(enabled) {
+      const ids = ["valA1", "valA2", "valA3", "valA4", "valA5", "valA6", "valA7"];
+      const badgeIds = ["badgeA1", "badgeA2", "badgeA3", "badgeA4", "badgeA5", "badgeA6", "badgeA7"];
+      ids.forEach((id, idx) => {
+        document.getElementById(id).disabled = !enabled;
+        document.getElementById(badgeIds[idx]).classList.toggle("editable", enabled);
+      });
+      const hint = document.getElementById("manualAlphaHint");
+      if (enabled) {
+        hint.textContent = "Ručno uređivanje aktivno";
+        hint.classList.add("active-manual");
+      } else {
+        hint.textContent = "Automatski proračun α koeficijenata";
+        hint.classList.remove("active-manual");
       }
     }
 
@@ -1258,48 +1469,94 @@
         calculate();
       });
 
+      // Ručni unos alfa koeficijenata checkbox
+      const manualAlphaToggle = document.getElementById("manualAlphaToggle");
+      manualAlphaToggle.addEventListener("change", () => {
+        state.manualAlpha = manualAlphaToggle.checked;
+        setManualAlphaInputsEnabled(state.manualAlpha);
+        calculate();
+      });
+
+      ["valA1", "valA2", "valA3", "valA4", "valA5", "valA6", "valA7"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          if (state.manualAlpha) calculate();
+        });
+      });
+
       advResetBtn.addEventListener("click", () => {
         document.getElementById("stressType").value = "tension";
+        document.getElementById("cInput").value = "25";
+        document.getElementById("c1Input").value = "25";
+        document.getElementById("aInput").value = "40";
+        document.getElementById("sInput").value = "80";
+        document.getElementById("s0Input").value = "40";
+        state.cdCustom = false;
+
         document.getElementById("barShape").value = "straight";
-        document.getElementById("bendAllConditions").checked = true;
+        document.getElementById("bendPressureStirrups").checked = true;
         document.getElementById("weldedMode").value = "none";
+        document.getElementById("weldedSpacingInput").value = "80";
         document.getElementById("isDoubleBar").checked = false;
+
         document.getElementById("kFactor").value = "0.10";
         document.getElementById("elementType").value = "beam";
         document.getElementById("sumAstInput").value = "0.00";
         document.getElementById("alpha5Mode").value = "pressure";
         document.getElementById("pressureInput").value = "0.0";
-        document.getElementById("lapSLe10d").checked = false;
+
         document.getElementById("lapRatio").value = "gt33";
-        document.getElementById("lapWideSpacing").checked = false;
         document.getElementById("meshLapType").value = "two_levels";
+
+        state.manualAlpha = false;
+        manualAlphaToggle.checked = false;
+        setManualAlphaInputsEnabled(false);
+
         syncDefaultsForSelection();
         calculate();
       });
 
-      const controlIds = [
+      // Geometrija c, c1, a i oblik šipke automatski računaju cd (osim ako korisnik direktno mijenja cd)
+      ["cInput", "c1Input", "aInput"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => {
+          state.cdCustom = false;
+          syncCdField(true);
+          calculate();
+        });
+      });
+
+      document.getElementById("barShape").addEventListener("change", () => {
+        state.cdCustom = false;
+        syncCdField(true);
+        calculate();
+      });
+
+      document.getElementById("cdInput").addEventListener("input", () => {
+        state.cdCustom = true;
+        calculate();
+      });
+
+      const otherControlIds = [
         "stressType",
         "asPotInput",
         "asUsvInput",
-        "barShape",
-        "cdInput",
-        "bendAllConditions",
+        "sInput",
+        "s0Input",
+        "bendPressureStirrups",
         "mandrelDInput",
         "weldedMode",
+        "weldedSpacingInput",
         "isDoubleBar",
         "kFactor",
         "elementType",
         "sumAstInput",
         "alpha5Mode",
         "pressureInput",
-        "lapSLe10d",
         "lapRatio",
-        "lapWideSpacing",
         "meshLapType",
         "sqInput"
       ];
 
-      controlIds.forEach((id) => {
+      otherControlIds.forEach((id) => {
         const el = document.getElementById(id);
         el.addEventListener("input", calculate);
         el.addEventListener("change", calculate);
@@ -1393,12 +1650,12 @@
       document.getElementById("hookOptionsBox").classList.toggle("hidden", barShape === "straight");
       document.getElementById("loopMandrelRow").classList.toggle("hidden", barShape !== "loop");
 
-      // Double bar checkbox for alpha4 = 0.5
-      document.getElementById("doubleBarBox").classList.toggle("hidden", weldedMode !== "two");
+      // Welded 2 bars options
+      document.getElementById("weldedTwoBox").classList.toggle("hidden", weldedMode !== "two");
 
       // Alpha 5 pressure vs direct/cover10d
       document.getElementById("pressureField").classList.toggle("hidden", alpha5Mode !== "pressure");
-      document.getElementById("lapSpacingField").classList.toggle("hidden", alpha5Mode === "pressure");
+      document.getElementById("alpha5SpacingInfoField").classList.toggle("hidden", alpha5Mode === "pressure");
 
       // Mesh vs Bar lap UI
       const isMesh = state.mode === "mesh";
@@ -1415,154 +1672,212 @@
       const stressType = document.getElementById("stressType").value;
       const isCompression = stressType === "compression";
 
-      const asPot = Math.max(0.001, parseFloat(document.getElementById("asPotInput").value) || 1);
-      const asUsv = Math.max(0.001, parseFloat(document.getElementById("asUsvInput").value) || 1);
+      const asPot = Math.max(0.001, numVal("asPotInput", 1));
+      const asUsv = Math.max(0.001, numVal("asUsvInput", 1));
       const asRatio = asPot / asUsv;
 
+      // Geometrijski parametri
+      const c = numVal("cInput", 25);
+      const c1 = numVal("c1Input", 25);
+      const a = numVal("aInput", 40);
+      const s = numVal("sInput", 80);
+      const s0 = numVal("s0Input", 40);
+      const cd = numVal("cdInput", computeCdFromGeometry());
+
       const barShape = document.getElementById("barShape").value;
-      const cd = Math.max(0, parseFloat(document.getElementById("cdInput").value) || 0);
-      const bendAllConditions = document.getElementById("bendAllConditions").checked;
-      const mandrelD = Math.max(0, parseFloat(document.getElementById("mandrelDInput").value) || 0);
+      const bendPressureStirrups = document.getElementById("bendPressureStirrups").checked;
+      const mandrelD = numVal("mandrelDInput", 15 * d);
 
       const weldedMode = document.getElementById("weldedMode").value;
+      const sw = numVal("weldedSpacingInput", 80);
       const isDoubleBar = document.getElementById("isDoubleBar").checked;
 
       const K = parseFloat(document.getElementById("kFactor").value) || 0;
       const elementType = document.getElementById("elementType").value;
-      const sumAst = Math.max(0, parseFloat(document.getElementById("sumAstInput").value) || 0);
+      const sumAst = numVal("sumAstInput", 0);
 
       const alpha5Mode = document.getElementById("alpha5Mode").value;
-      const p = Math.max(0, parseFloat(document.getElementById("pressureInput").value) || 0);
-      const lapSLe10d = document.getElementById("lapSLe10d").checked;
+      const p = numVal("pressureInput", 0);
 
       const lapRatio = document.getElementById("lapRatio").value;
-      const lapWideSpacing = document.getElementById("lapWideSpacing").checked;
 
       const isMesh = state.mode === "mesh";
       const meshLapType = document.getElementById("meshLapType").value;
-      const sq = Math.max(0, parseFloat(document.getElementById("sqInput").value) || 0);
+      const sq = numVal("sqInput", 150);
 
       const notes = [];
       let forbiddenError = "";
 
       // Provjera zabrane: Pritisak + kuka/petlja (Tab. 8.2 fusnota 5)
-      if (isCompression && barShape !== "straight") {
+      if (!isMesh && isCompression && barShape !== "straight") {
         forbiddenError =
           "NIJE DOZVOLJENO: Sidrenje pritisnutih šipki sa kukom ili petljom na kraju nije dozvoljeno (DIN EN 1992-1-1, Tab. 8.2, fusnota 5)!";
       }
 
       // 1. alpha_1 (Način sidrenja - Red 1 i 2)
-      let a1 = 1.0;
-      const footnote1Favorable = bendAllConditions && cd >= 3 * d;
+      let calcA1 = 1.0;
+      const footnote1Favorable = bendPressureStirrups && cd >= 3 * d;
 
       if (!isCompression && barShape !== "straight") {
         if (!footnote1Favorable) {
-          a1 = 1.0;
-          notes.push("α₁ = 1.0 (vrijednost u zagradi jer nije ispunjen uslov c_d ≥ 3Ø + poprečni pritisak + gusto uzengijanje).");
+          calcA1 = 1.0;
+          if (cd < 3 * d) {
+            notes.push(`α₁ = 1.0 (c_d = ${cd} mm < 3Ø = ${3 * d} mm, vrijednost u zagradi).`);
+          } else {
+            notes.push("α₁ = 1.0 (nema poprečnog pritiska ili gustog uzengijanja).");
+          }
         } else if (barShape === "loop" && mandrelD >= 15 * d && cd > 3 * d) {
-          a1 = 0.5;
-          notes.push("α₁ = 0.5 (petlja sa D ≥ 15Ø i c_d > 3Ø, fusnota 2).");
+          calcA1 = 0.5;
+          notes.push(`α₁ = 0.5 (petlja sa D = ${mandrelD} ≥ 15Ø i c_d = ${cd} > 3Ø).`);
         } else {
-          a1 = 0.7;
+          calcA1 = 0.7;
         }
       }
 
       // 2. alpha_2 (Zaštitni sloj - po pravilu 1.0 prema poglavlju 2.2)
-      const a2 = 1.0;
+      const calcA2 = 1.0;
 
       // 3. alpha_3 (Poprečna armatura - Red 3)
-      let a3 = 1.0;
+      let calcA3 = 1.0;
       let lambda = 0;
       if (!isCompression && !isMesh) {
         const AsSingle = barAreaCm2(d);
         const sumAstMin = elementType === "beam" ? 0.25 * AsSingle : 0;
         lambda = Math.max(0, (sumAst - sumAstMin) / AsSingle);
-        a3 = clamp(1 - K * lambda, 0.7, 1.0);
+        calcA3 = clamp(1 - K * lambda, 0.7, 1.0);
       } else if (isMesh) {
-        a3 = 1.0;
+        calcA3 = 1.0;
       }
 
       // 4. alpha_4 (Zavarene poprečne šipke - Red 4 i fusnota 4)
-      let a4 = 1.0;
+      let calcA4 = 1.0;
       if (weldedMode === "one") {
-        a4 = 0.7;
+        calcA4 = 0.7;
       } else if (weldedMode === "two") {
         const maxDAllowed = isDoubleBar ? 12 : 16;
-        if (!isCompression && barShape === "straight" && d <= maxDAllowed) {
-          a4 = 0.5;
-          notes.push(`α₄ = 0.5 (min. 2 zavarene šipke unutar l_b,rqd, 5Ø ≤ s < 100 mm, Ø ≤ ${maxDAllowed} mm).`);
+        const minSwAllowed = Math.max(5 * d, 50);
+        const swOk = sw >= minSwAllowed && sw < 100;
+        if (!isCompression && barShape === "straight" && d <= maxDAllowed && swOk) {
+          calcA4 = 0.5;
+          notes.push(`α₄ = 0.5 (min. 2 zavarene šipke unutar l_b,rqd, s_w = ${sw} mm ∈ [${minSwAllowed}, 100), Ø ≤ ${maxDAllowed} mm).`);
         } else {
-          a4 = 0.7;
+          calcA4 = 0.7;
           notes.push(
-            `α₄ = 0.7 umjesto 0.5 (α₄ = 0.5 vrijedi samo za zatezanje, pravi kraj i Ø ≤ ${maxDAllowed} mm).`
+            `α₄ = 0.7 umjesto 0.5 (za 0.5 potrebno: zatezanje, pravi kraj, Ø ≤ ${maxDAllowed} mm i ${minSwAllowed} ≤ s_w < 100 mm).`
           );
         }
       }
 
-      // 5. Kombinacija reda 2 i reda 4 (alpha_1 * alpha_4)
+      // 5. alpha_5 (Poprečni pritisak - Red 6 i fusnote 6 i 7)
+      let calcA5Anchor = 1.0;
+      let calcA5Lap = 1.0;
+      const lapSLe10d = s <= 10 * d;
+
+      if (alpha5Mode === "pressure") {
+        calcA5Anchor = clamp(1 - 0.04 * p, 0.7, 1.0);
+        calcA5Lap = calcA5Anchor;
+      } else if (alpha5Mode === "direct") {
+        calcA5Anchor = 2 / 3;
+        calcA5Lap = lapSLe10d ? 1.0 : 2 / 3;
+        document.getElementById("alpha5SpacingStatus").textContent = lapSLe10d
+          ? `s = ${s} mm ≤ 10Ø (${10 * d} mm) → za preklop α₅ = 1.0`
+          : `s = ${s} mm > 10Ø (${10 * d} mm) → za preklop α₅ = 0.67`;
+      } else if (alpha5Mode === "cover10d") {
+        calcA5Anchor = 2 / 3;
+        calcA5Lap = lapSLe10d ? 1.0 : 2 / 3;
+        document.getElementById("alpha5SpacingStatus").textContent = lapSLe10d
+          ? `s = ${s} mm ≤ 10Ø (${10 * d} mm) → za preklop α₅ = 1.0`
+          : `s = ${s} mm > 10Ø (${10 * d} mm) → za preklop α₅ = 0.67`;
+      }
+
+      // 6. alpha_6 (Udio preklopa - Tabela 8.3DE, fusnote 1 i 2)
+      const condClear = a >= 8 * d && c1 >= 4 * d;
+      const condAxis = s >= 10 * d && s0 >= 5 * d;
+      const lapWideSpacing = condClear || condAxis;
+
+      const statusParts = [];
+      statusParts.push(
+        `a ≥ 8Ø (${8 * d}) i c₁ ≥ 4Ø (${4 * d}): ${condClear ? "DA" : "NE"}`
+      );
+      statusParts.push(
+        `s ≥ 10Ø (${10 * d}) i s₀ ≥ 5Ø (${5 * d}): ${condAxis ? "DA" : "NE"}`
+      );
+      document.getElementById("alpha6SpacingStatus").textContent =
+        `${statusParts.join(" | ")} → ${lapWideSpacing ? "povoljniji α₆" : "standardni α₆"}`;
+
+      let calcA6 = 1.0;
+      if (isCompression) {
+        calcA6 = 1.0;
+      } else if (lapRatio === "le33") {
+        if (d < 16) {
+          calcA6 = lapWideSpacing ? 1.0 : 1.2;
+        } else {
+          calcA6 = lapWideSpacing ? 1.0 : 1.4;
+        }
+      } else {
+        if (d < 16) {
+          calcA6 = lapWideSpacing ? 1.0 : 1.4;
+        } else {
+          calcA6 = lapWideSpacing ? 1.4 : 2.0;
+        }
+      }
+
+      // 7. alpha_7 (Mreže u dva nivoa - 3.2.2)
+      let calcA7 = 1.0;
+      if (isMesh) {
+        calcA7 = clamp(0.4 + asUsv / 8, 1.0, 2.0);
+      }
+
+      // Primjena ručnog unosa ako je checkbox "Ručni unos" uključen
+      let a1 = calcA1;
+      let a2 = calcA2;
+      let a3 = calcA3;
+      let a4 = calcA4;
+      let a5Anchor = calcA5Anchor;
+      let a5Lap = calcA5Lap;
+      let a6 = calcA6;
+      let a7 = calcA7;
+
+      if (state.manualAlpha) {
+        a1 = numVal("valA1", calcA1);
+        a2 = numVal("valA2", calcA2);
+        a3 = numVal("valA3", calcA3);
+        a4 = numVal("valA4", calcA4);
+        a5Anchor = numVal("valA5", calcA5Anchor);
+        a5Lap = a5Anchor;
+        a6 = numVal("valA6", calcA6);
+        a7 = numVal("valA7", calcA7);
+        notes.length = 0;
+        notes.push("Aktivan ručni unos α koeficijenata (odznači 'Ručni unos' za povratak na proračunske vrijednosti).");
+      } else {
+        document.getElementById("valA1").value = calcA1.toFixed(2);
+        document.getElementById("valA2").value = calcA2.toFixed(2);
+        document.getElementById("valA3").value = calcA3.toFixed(2);
+        document.getElementById("valA4").value = calcA4.toFixed(2);
+        document.getElementById("valA5").value = calcA5Anchor.toFixed(2);
+        document.getElementById("valA6").value = calcA6.toFixed(2);
+        document.getElementById("valA7").value = calcA7.toFixed(2);
+      }
+
+      // Kombinacija reda 2 i reda 4 (alpha_1 * alpha_4) u automatskom režimu
       let a1a4Anchor = a1 * a4;
-      if (!isCompression && barShape !== "straight" && weldedMode !== "none") {
-        // Red 5 tabele: 0.5 ako su ispunjeni uslovi fusnote 1, inace 0.7
+      if (!state.manualAlpha && !isCompression && barShape !== "straight" && weldedMode !== "none") {
         a1a4Anchor = footnote1Favorable ? 0.5 : 0.7;
         notes.push(
           `Kombinacija kuke/petlje i zavarene šipke (red 5): α₁·α₄ = ${a1a4Anchor.toFixed(2)}.`
         );
       }
 
-      // 6. alpha_5 (Poprečni pritisak - Red 6 i fusnote 6 i 7)
-      let a5Anchor = 1.0;
-      let a5Lap = 1.0;
-      if (alpha5Mode === "pressure") {
-        a5Anchor = clamp(1 - 0.04 * p, 0.7, 1.0);
-        a5Lap = a5Anchor;
-      } else if (alpha5Mode === "direct") {
-        a5Anchor = 2 / 3;
-        a5Lap = lapSLe10d ? 1.0 : 2 / 3;
-        if (lapSLe10d) {
-          notes.push("Direktno oslanjanje: α₅ = 2/3 za sidrenje, ali α₅ = 1.0 za preklop jer je s ≤ 10Ø.");
-        }
-      } else if (alpha5Mode === "cover10d") {
-        a5Anchor = 2 / 3;
-        a5Lap = lapSLe10d ? 1.0 : 2 / 3;
-        if (lapSLe10d) {
-          notes.push("Zaštitni sloj ≥ 10Ø: α₅ = 2/3 za sidrenje, ali α₅ = 1.0 za preklop jer je s ≤ 10Ø.");
-        }
-      }
-
-      // 7. alpha_6 (Udio preklopa - Tabela 8.3DE)
-      let a6 = 1.0;
-      if (isCompression) {
-        a6 = 1.0;
-      } else if (lapRatio === "le33") {
-        if (d < 16) {
-          a6 = lapWideSpacing ? 1.0 : 1.2;
-        } else {
-          a6 = lapWideSpacing ? 1.0 : 1.4;
-        }
-      } else {
-        if (d < 16) {
-          a6 = lapWideSpacing ? 1.0 : 1.4;
-        } else {
-          a6 = lapWideSpacing ? 1.4 : 2.0;
-        }
-      }
-
-      // 8. alpha_7 (Mreže u dva nivoa - 3.2.2)
-      let a7 = 1.0;
-      if (isMesh) {
-        a7 = clamp(0.4 + asUsv / 8, 1.0, 2.0);
-      }
+      const totalAnchorAlpha = a1a4Anchor * a2 * a3 * a5Anchor;
 
       // === PRORAČUN SIDRENJA l_bd >= l_b,min ===
-      const anchorFactor = a1a4Anchor * a2 * a3 * a5Anchor;
-
       function calcAnchorMm(lbRqd) {
-        const lRaw = anchorFactor * lbRqd * asRatio;
+        const lRaw = totalAnchorAlpha * lbRqd * asRatio;
         let lbMin;
         if (isCompression) {
           lbMin = Math.max(0.6 * lbRqd, 10 * d, 100);
         } else {
-          const dMult = alpha5Mode === "direct" ? 6.7 : 10.0;
+          const dMult = alpha5Mode === "direct" && !state.manualAlpha ? 6.7 : 10.0;
           lbMin = Math.max(0.3 * a1a4Anchor * lbRqd, dMult * d, 100);
         }
         return {
@@ -1575,7 +1890,6 @@
       function calcLapMm(lbRqd) {
         if (isMesh && meshLapType === "two_levels") {
           if (isCompression) {
-            // U pritisnutoj zoni l_0 >= 1.0 * l_b,rqd
             const lRaw = 1.0 * lbRqd * asRatio;
             const l0Min = Math.max(1.0 * lbRqd, sq, 200);
             return {
@@ -1591,7 +1905,6 @@
             };
           }
         } else {
-          // Šipke ili mreža u jednom nivou (bez alpha_4, uz alpha_1 iz reda 1/2)
           const lapFactor = a1 * a2 * a3 * a5Lap * a6;
           const lRaw = lapFactor * lbRqd * asRatio;
           const minBase = isCompression ? 0.6 * lbRqd : 0.3 * a1 * a6 * lbRqd;
@@ -1608,14 +1921,16 @@
       const lapG = calcLapMm(lbRqdGood);
       const lapB = calcLapMm(lbRqdBad);
 
-      if (Math.abs(asRatio - 1.0) > 1e-4) {
-        notes.push(`Odnos armature A_s,pot / A_s,usv = ${asRatio.toFixed(2)}.`);
-      }
-      if (ancG.isMin || ancB.isMin) {
-        notes.push("Za sidrenje je mjerodavna minimalna dužina l_b,min.");
-      }
-      if (lapG.isMin || lapB.isMin) {
-        notes.push("Za preklop je mjerodavna minimalna dužina l_0,min.");
+      if (!state.manualAlpha) {
+        if (Math.abs(asRatio - 1.0) > 1e-4) {
+          notes.push(`Odnos armature A_s,pot / A_s,usv = ${asRatio.toFixed(2)}.`);
+        }
+        if (!isMesh && (ancG.isMin || ancB.isMin)) {
+          notes.push("Za sidrenje je mjerodavna minimalna dužina l_b,min.");
+        }
+        if (lapG.isMin || lapB.isMin) {
+          notes.push("Za preklop je mjerodavna minimalna dužina l_0,min.");
+        }
       }
 
       return {
@@ -1624,11 +1939,10 @@
         a2,
         a3,
         a4,
-        a1a4Anchor,
         a5Anchor,
-        a5Lap,
         a6,
         a7,
+        totalAnchorAlpha,
         isMesh,
         meshLapType,
         ancG,
@@ -1642,6 +1956,7 @@
     function calculate() {
       const fc = state.fck;
       const d = state.d;
+      const isMesh = state.mode === "mesh";
 
       // Osnovne formule iz Eurokoda:
       const fctm = 0.3 * Math.pow(fc, 2 / 3);
@@ -1669,17 +1984,27 @@
       document.getElementById("rebarInfo").textContent = `Odabrano: ${state.selectedLabel}`;
 
       const errorBanner = document.getElementById("errorBanner");
+      const anchorRowTitle = document.getElementById("anchorRowTitle");
 
       if (!state.advanced) {
         // Osnovni režim rada
         errorBanner.classList.remove("show");
-        document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>b,rqd</sub>`;
-        document.getElementById("lapFactorLabel").innerHTML = `l<sub>0</sub> (×${baseLapFactor.toFixed(1)})`;
 
-        setCard("anchorGood", "cardAnchorGood", lbRqdGood, false, false);
-        setCard("anchorBad", "cardAnchorBad", lbRqdBad, false, false);
-        setCard("lapGood", "cardLapGood", lbRqdGood * baseLapFactor, false, false);
-        setCard("lapBad", "cardLapBad", lbRqdBad * baseLapFactor, false, false);
+        if (isMesh) {
+          anchorRowTitle.classList.add("muted-title");
+          document.getElementById("anchorFormulaLabel").textContent = "";
+          setEmptyMeshCard("anchorGood", "cardAnchorGood");
+          setEmptyMeshCard("anchorBad", "cardAnchorBad");
+        } else {
+          anchorRowTitle.classList.remove("muted-title");
+          document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>b,rqd</sub>`;
+          setCard("anchorGood", "cardAnchorGood", lbRqdGood, false, false, "Dobri uslovi (η₁ = 1.0)");
+          setCard("anchorBad", "cardAnchorBad", lbRqdBad, false, false, "Loši uslovi (η₁ = 0.7)");
+        }
+
+        document.getElementById("lapFactorLabel").innerHTML = `l<sub>0</sub> (×${baseLapFactor.toFixed(1)})`;
+        setCard("lapGood", "cardLapGood", lbRqdGood * baseLapFactor, false, false, "Dobri uslovi (η₁ = 1.0)");
+        setCard("lapBad", "cardLapBad", lbRqdBad * baseLapFactor, false, false, "Loši uslovi (η₁ = 0.7)");
       } else {
         // Napredni režim rada
         const adv = computeAdvancedModel(d, lbRqdGood, lbRqdBad);
@@ -1687,64 +2012,46 @@
         if (adv.forbiddenError) {
           errorBanner.textContent = adv.forbiddenError;
           errorBanner.classList.add("show");
+          anchorRowTitle.classList.remove("muted-title");
           document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>bd</sub> (zabranjeno)`;
           document.getElementById("lapFactorLabel").innerHTML = `l<sub>0</sub> (zabranjeno)`;
-          setCard("anchorGood", "cardAnchorGood", 0, true, false);
-          setCard("anchorBad", "cardAnchorBad", 0, true, false);
-          setCard("lapGood", "cardLapGood", 0, true, false);
-          setCard("lapBad", "cardLapBad", 0, true, false);
+          setCard("anchorGood", "cardAnchorGood", 0, true, false, "Dobri uslovi (η₁ = 1.0)");
+          setCard("anchorBad", "cardAnchorBad", 0, true, false, "Loši uslovi (η₁ = 0.7)");
+          setCard("lapGood", "cardLapGood", 0, true, false, "Dobri uslovi (η₁ = 1.0)");
+          setCard("lapBad", "cardLapBad", 0, true, false, "Loši uslovi (η₁ = 0.7)");
         } else {
           errorBanner.classList.remove("show");
-          document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>bd</sub> (≥ l<sub>b,min</sub>)`;
+
+          if (isMesh) {
+            anchorRowTitle.classList.add("muted-title");
+            document.getElementById("anchorFormulaLabel").textContent = "";
+            setEmptyMeshCard("anchorGood", "cardAnchorGood");
+            setEmptyMeshCard("anchorBad", "cardAnchorBad");
+          } else {
+            anchorRowTitle.classList.remove("muted-title");
+            document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>bd</sub> (≥ l<sub>b,min</sub>)`;
+            setCard("anchorGood", "cardAnchorGood", adv.ancG.val, false, adv.ancG.isMin, "Dobri uslovi (η₁ = 1.0)");
+            setCard("anchorBad", "cardAnchorBad", adv.ancB.val, false, adv.ancB.isMin, "Loši uslovi (η₁ = 0.7)");
+          }
+
           document.getElementById("lapFactorLabel").innerHTML =
             adv.isMesh && adv.meshLapType === "two_levels"
               ? `l<sub>0</sub> (α₇ = ${adv.a7.toFixed(2)})`
               : `l<sub>0</sub> (α₆ = ${adv.a6.toFixed(2)})`;
 
-          setCard("anchorGood", "cardAnchorGood", adv.ancG.val, false, adv.ancG.isMin);
-          setCard("anchorBad", "cardAnchorBad", adv.ancB.val, false, adv.ancB.isMin);
-          setCard("lapGood", "cardLapGood", adv.lapG.val, false, adv.lapG.isMin);
-          setCard("lapBad", "cardLapBad", adv.lapB.val, false, adv.lapB.isMin);
+          setCard("lapGood", "cardLapGood", adv.lapG.val, false, adv.lapG.isMin, "Dobri uslovi (η₁ = 1.0)");
+          setCard("lapBad", "cardLapBad", adv.lapB.val, false, adv.lapB.isMin, "Loši uslovi (η₁ = 0.7)");
         }
 
-        // Prikaz svih alfa koeficijenata u panelu "Napredno"
+        // Označavanje aktivnih/neaktivnih badge-eva
         const a6Inactive = adv.isMesh && adv.meshLapType === "two_levels";
         const a7Inactive = !adv.isMesh || adv.meshLapType !== "two_levels";
 
-        document.getElementById("alphaResults").innerHTML = `
-          <div class="alpha-badge">
-            <span class="a-name">α₁ (oblik)</span>
-            <span class="a-val">${adv.a1.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge">
-            <span class="a-name">α₂ (c<sub>d</sub>)</span>
-            <span class="a-val">${adv.a2.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge ${adv.isMesh ? "inactive" : ""}">
-            <span class="a-name">α₃ (pop. arm.)</span>
-            <span class="a-val">${adv.a3.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge">
-            <span class="a-name">α₄ (zavar.)</span>
-            <span class="a-val">${adv.a4.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge">
-            <span class="a-name">α₅ (pritisak)</span>
-            <span class="a-val">${adv.a5Anchor.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge ${a6Inactive ? "inactive" : ""}">
-            <span class="a-name">α₆ (preklop)</span>
-            <span class="a-val">${adv.a6.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge ${a7Inactive ? "inactive" : ""}">
-            <span class="a-name">α₇ (mreža)</span>
-            <span class="a-val">${adv.a7.toFixed(2)}</span>
-          </div>
-          <div class="alpha-badge total">
-            <span class="a-name">∏α (sidrenje)</span>
-            <span class="a-val">${(adv.a1a4Anchor * adv.a2 * adv.a3 * adv.a5Anchor).toFixed(2)}</span>
-          </div>
-        `;
+        document.getElementById("badgeA3").classList.toggle("inactive", adv.isMesh && !state.manualAlpha);
+        document.getElementById("badgeA6").classList.toggle("inactive", a6Inactive && !state.manualAlpha);
+        document.getElementById("badgeA7").classList.toggle("inactive", a7Inactive && !state.manualAlpha);
+        document.getElementById("badgeATotal").classList.toggle("inactive", adv.isMesh);
+        document.getElementById("valATotal").textContent = adv.isMesh ? "—" : adv.totalAnchorAlpha.toFixed(2);
 
         const noteEl = document.getElementById("alphaNote");
         if (adv.notes.length > 0) {
@@ -1765,10 +2072,24 @@
       `;
     }
 
-    function setCard(prefix, cardId, mmExact, isDisabled, isMin) {
+    function setEmptyMeshCard(prefix, cardId) {
       const card = document.getElementById(cardId);
+      card.classList.remove("disabled");
+      card.classList.add("empty-mesh");
+      document.getElementById(`${prefix}Cond`).textContent = "";
+      document.getElementById(`${prefix}Main`).textContent = "";
+      document.getElementById(`${prefix}Sub`).textContent = "";
+      card.dataset.copyVal = "";
+    }
+
+    function setCard(prefix, cardId, mmExact, isDisabled, isMin, condText) {
+      const card = document.getElementById(cardId);
+      const condEl = document.getElementById(`${prefix}Cond`);
       const mainEl = document.getElementById(`${prefix}Main`);
       const subEl = document.getElementById(`${prefix}Sub`);
+
+      card.classList.remove("empty-mesh");
+      condEl.textContent = condText;
 
       if (isDisabled) {
         card.classList.add("disabled");
