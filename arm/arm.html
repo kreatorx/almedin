@@ -1,490 +1,1801 @@
 <!DOCTYPE html>
 <html lang="bs">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Kalkulator Armature - DIN EN 1992-1-1</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sidrenje i preklop armature — DIN EN 1992-1-1</title>
   <style>
     :root {
-      --primary: #2563eb;
-      --green: #16a34a;
-      --green-bg: #f0fdf4;
-      --red: #dc2626;
-      --red-bg: #fef2f2;
-      --border: #cbd5e1;
-      --bg: #f8fafc;
+      --bg: #f1f5f9;
+      --card: #ffffff;
       --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-bg: #dbeafe;
+      --btn-bg: #f8fafc;
+      --btn-hover: #e2e8f0;
+      --good-border: #16a34a;
+      --good-bg: #f0fdf4;
+      --good-text: #14532d;
+      --bad-border: #dc2626;
+      --bad-bg: #fef2f2;
+      --bad-text: #7f1d1d;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 8px; max-width: 980px; margin: 0 auto; font-size: 0.78rem; line-height: 1.25; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-    .lbl { font-weight: 700; font-size: 0.7rem; text-transform: uppercase; color: #475569; margin: 6px 0 3px 0; display: block; }
-    
-    .btn-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin-bottom: 6px; }
-    .btn { padding: 3px 8px; border: 1px solid var(--border); background: #fff; border-radius: 3px; font-weight: 600; font-size: 0.75rem; cursor: pointer; transition: all 0.1s; }
-    .btn:hover { border-color: var(--primary); }
-    
-    .btn-blue.active { background: var(--primary) !important; color: #fff !important; border-color: var(--primary) !important; }
-    .btn-green.active { background: var(--green) !important; color: #fff !important; border-color: var(--green) !important; }
-    .btn-red.active { background: var(--red) !important; color: #fff !important; border-color: var(--red) !important; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
 
-    .inputs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; background: #fff; padding: 6px 10px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 8px; }
-    .input-field { display: flex; flex-direction: column; gap: 2px; }
-    .input-field label { font-size: 0.7rem; font-weight: 700; color: #334155; }
-    .input-field input { padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px; font-size: 0.78rem; height: 24px; outline: none; }
-    .input-field input:focus { border-color: var(--primary); }
+    .app {
+      width: 100%;
+      max-width: 820px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+      transition: max-width 0.2s ease, padding 0.2s ease;
+    }
 
-    .geom-info { font-size: 0.7rem; font-weight: 600; color: #2563eb; margin-top: 2px; grid-column: 1 / -1; }
+    /* Header */
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
 
-    .results-card { background: #fff; border-radius: 6px; border: 1px solid var(--border); padding: 8px; margin-bottom: 10px; }
-    .zones-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
-    
-    .zone-box { padding: 8px; border-radius: 4px; border: 1.5px solid var(--border); transition: all 0.2s; }
-    .zone-box.vbi-style { background: var(--green-bg); border-color: #86efac; }
-    .zone-box.vbi-style .zone-head { color: #166534; }
-    
-    .zone-box.vbii-style { background: var(--red-bg); border-color: #fca5a5; }
-    .zone-box.vbii-style .zone-head { color: #991b1b; }
+    .title-wrap h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
 
-    .zone-head { font-size: 0.8rem; font-weight: 800; text-transform: uppercase; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; }
+    .title-wrap span {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
 
-    .res-block { margin-bottom: 6px; }
-    .res-block:last-child { margin-bottom: 0; }
-    .res-title { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; opacity: 0.85; }
-    .res-val { font-size: 1.15rem; font-weight: 900; line-height: 1.15; margin-top: 1px; }
-    .res-unit { font-size: 0.72rem; font-weight: 600; }
-    .mreza-subval { font-size: 0.78rem; font-weight: 700; margin-top: 3px; color: #1e293b; }
+    .mobile-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--text);
+      background: var(--btn-bg);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      user-select: none;
+      white-space: nowrap;
+    }
 
-    .table-sec { background: #fff; padding: 6px; border-radius: 4px; border: 1px solid var(--border); overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.68rem; text-align: center; }
-    th, td { border: 1px solid #cbd5e1; padding: 4px 6px; white-space: nowrap; }
-    th { background: #f1f5f9; font-weight: 700; font-size: 0.65rem; }
-    .hl-cell { background: #fef08a; font-weight: 800; color: #000; }
+    .mobile-toggle input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
 
-    #error-box { display: none; background: #fef2f2; border: 1.5px solid #dc2626; color: #991b1b; padding: 10px; border-radius: 6px; font-weight: 700; margin-bottom: 10px; }
+    /* Sections */
+    .section {
+      margin-bottom: 14px;
+    }
+
+    .section-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .section-label small {
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dir-pill {
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .dir-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+
+    /* Button grids */
+    .grid-concrete {
+      display: grid;
+      grid-template-columns: repeat(9, 1fr);
+      gap: 6px;
+    }
+
+    .grid-bars {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+    }
+
+    .grid-meshes {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .grid-meshes + .grid-meshes {
+      margin-top: 6px;
+    }
+
+    button.sel-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 8px 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.12s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.15;
+    }
+
+    button.sel-btn:hover {
+      background: var(--btn-hover);
+    }
+
+    button.sel-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(29, 78, 216, 0.3);
+    }
+
+    button.sel-btn .sub {
+      font-size: 0.68rem;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+
+    /* Error banner */
+    .error-banner {
+      display: none;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      border-radius: 7px;
+      background: #fef2f2;
+      border: 2px solid #dc2626;
+      color: #7f1d1d;
+      font-size: 0.84rem;
+      font-weight: 700;
+      line-height: 1.35;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+
+    /* Results rows (Sidrenje & Preklop) */
+    .results-box {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: 145px 1fr 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .result-title {
+      font-size: 1.18rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .result-title small {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .val-card {
+      border-radius: 8px;
+      padding: 9px 12px;
+      border: 2px solid;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.08s ease;
+    }
+
+    .val-card:active {
+      transform: scale(0.98);
+    }
+
+    .val-card.good {
+      border-color: var(--good-border);
+      background: var(--good-bg);
+      color: var(--good-text);
+    }
+
+    .val-card.bad {
+      border-color: var(--bad-border);
+      background: var(--bad-bg);
+      color: var(--bad-text);
+    }
+
+    .val-card.disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .val-card .cond {
+      font-size: 0.72rem;
+      font-weight: 600;
+      opacity: 0.9;
+      margin-bottom: 2px;
+    }
+
+    .val-card .main-val {
+      font-size: 1.28rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .val-card .sec-val {
+      font-size: 0.76rem;
+      font-weight: 600;
+      opacity: 0.85;
+    }
+
+    /* Technical parameters footer */
+    .params-bar {
+      margin-top: 14px;
+      padding: 9px 11px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.77rem;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      line-height: 1.4;
+    }
+
+    .params-bar strong {
+      color: var(--text);
+    }
+
+    /* Advanced section at bottom */
+    .advanced-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .adv-toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .adv-checkbox-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .adv-checkbox-label input {
+      accent-color: var(--primary);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .adv-reset-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--btn-bg);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 600;
+      padding: 4px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .adv-reset-btn:hover {
+      background: var(--btn-hover);
+      color: var(--text);
+    }
+
+    .adv-panel {
+      display: none;
+      margin-top: 10px;
+      padding: 12px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    .adv-panel.open {
+      display: block;
+    }
+
+    .adv-group {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 9px 10px;
+      margin-bottom: 9px;
+    }
+
+    .adv-group:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .adv-group-title {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+      margin-bottom: 7px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .adv-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .adv-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .adv-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .adv-field label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .adv-field select,
+    .adv-field input[type="number"] {
+      width: 100%;
+      padding: 5px 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+    }
+
+    .adv-field select:focus,
+    .adv-field input[type="number"]:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .check-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .check-inline input {
+      accent-color: var(--primary);
+      width: 14px;
+      height: 14px;
+    }
+
+    .sub-box {
+      margin-top: 7px;
+      padding: 7px 8px;
+      background: #f1f5f9;
+      border-radius: 5px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .sub-box-hint {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.3;
+    }
+
+    .alpha-results {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+    }
+
+    .alpha-badge {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 5px;
+      text-align: center;
+    }
+
+    .alpha-badge.total {
+      background: var(--primary-bg);
+      border-color: #93c5fd;
+    }
+
+    .alpha-badge.inactive {
+      opacity: 0.45;
+    }
+
+    .alpha-badge .a-name {
+      display: block;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .alpha-badge .a-val {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 1px;
+    }
+
+    .alpha-note {
+      margin-top: 8px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      line-height: 1.4;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 14px;
+      right: 14px;
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 6px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    /* Compact mode (triggered by desktop "Mobile" checkbox OR narrow viewport) */
+    body.compact-mode {
+      padding: 6px;
+    }
+
+    body.compact-mode .app {
+      max-width: 345px;
+      padding: 10px;
+      border-radius: 8px;
+    }
+
+    body.compact-mode .header {
+      padding-bottom: 7px;
+      margin-bottom: 8px;
+    }
+
+    body.compact-mode .title-wrap h1 {
+      font-size: 0.92rem;
+    }
+
+    body.compact-mode .title-wrap span {
+      font-size: 0.68rem;
+    }
+
+    body.compact-mode .mobile-toggle {
+      font-size: 0.72rem;
+      padding: 4px 7px;
+      gap: 4px;
+    }
+
+    body.compact-mode .mobile-toggle input {
+      width: 13px;
+      height: 13px;
+    }
+
+    body.compact-mode .section {
+      margin-bottom: 9px;
+    }
+
+    body.compact-mode .section-label {
+      font-size: 0.68rem;
+      margin-bottom: 4px;
+    }
+
+    body.compact-mode .dir-pill {
+      font-size: 0.62rem;
+      padding: 1px 4px;
+    }
+
+    body.compact-mode .grid-concrete {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    body.compact-mode .grid-bars {
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+    }
+
+    body.compact-mode .grid-meshes {
+      grid-template-columns: repeat(6, 1fr);
+      gap: 3px;
+    }
+
+    body.compact-mode .grid-meshes + .grid-meshes {
+      margin-top: 4px;
+    }
+
+    body.compact-mode button.sel-btn {
+      padding: 5px 2px;
+      font-size: 0.74rem;
+      border-radius: 4px;
+    }
+
+    body.compact-mode button.sel-btn .sub {
+      font-size: 0.58rem;
+      margin-top: 1px;
+    }
+
+    body.compact-mode .error-banner {
+      padding: 7px 8px;
+      font-size: 0.72rem;
+    }
+
+    body.compact-mode .results-box {
+      padding-top: 9px;
+      gap: 7px;
+    }
+
+    body.compact-mode .result-row {
+      grid-template-columns: 80px 1fr 1fr;
+      gap: 5px;
+    }
+
+    body.compact-mode .result-title {
+      font-size: 0.92rem;
+    }
+
+    body.compact-mode .result-title small {
+      font-size: 0.63rem;
+    }
+
+    body.compact-mode .val-card {
+      padding: 5px 6px;
+      border-radius: 6px;
+      border-width: 1.5px;
+    }
+
+    body.compact-mode .val-card .cond {
+      font-size: 0.6rem;
+    }
+
+    body.compact-mode .val-card .main-val {
+      font-size: 0.98rem;
+    }
+
+    body.compact-mode .val-card .sec-val {
+      font-size: 0.64rem;
+    }
+
+    body.compact-mode .params-bar {
+      margin-top: 9px;
+      padding: 6px 8px;
+      font-size: 0.66rem;
+      gap: 3px 8px;
+    }
+
+    body.compact-mode .advanced-footer {
+      margin-top: 8px;
+      padding-top: 7px;
+    }
+
+    body.compact-mode .adv-checkbox-label {
+      font-size: 0.75rem;
+    }
+
+    body.compact-mode .adv-panel {
+      margin-top: 7px;
+      padding: 8px;
+    }
+
+    body.compact-mode .adv-group {
+      padding: 7px;
+      margin-bottom: 7px;
+    }
+
+    body.compact-mode .adv-group-title {
+      font-size: 0.66rem;
+    }
+
+    body.compact-mode .adv-grid,
+    body.compact-mode .adv-grid-2 {
+      grid-template-columns: 1fr;
+      gap: 5px;
+    }
+
+    body.compact-mode .adv-field label {
+      font-size: 0.64rem;
+    }
+
+    body.compact-mode .adv-field select,
+    body.compact-mode .adv-field input[type="number"] {
+      padding: 4px 5px;
+      font-size: 0.72rem;
+    }
+
+    body.compact-mode .check-inline {
+      font-size: 0.65rem;
+    }
+
+    body.compact-mode .alpha-results {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+    }
+
+    body.compact-mode .alpha-badge {
+      padding: 4px 2px;
+    }
+
+    body.compact-mode .alpha-badge .a-name {
+      font-size: 0.58rem;
+    }
+
+    body.compact-mode .alpha-badge .a-val {
+      font-size: 0.76rem;
+    }
+
+    body.compact-mode .alpha-note {
+      font-size: 0.62rem;
+      padding: 5px 6px;
+    }
+
+    /* Native mobile screens */
+    @media (max-width: 600px) {
+      body {
+        padding: 8px;
+      }
+
+      .app {
+        max-width: 100%;
+        padding: 12px;
+      }
+
+      .mobile-toggle {
+        display: none;
+      }
+
+      .grid-concrete {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+      }
+
+      .grid-bars {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 5px;
+      }
+
+      .grid-meshes {
+        grid-template-columns: repeat(6, 1fr);
+        gap: 4px;
+      }
+
+      button.sel-btn {
+        padding: 7px 2px;
+        font-size: 0.8rem;
+      }
+
+      .result-row {
+        grid-template-columns: 94px 1fr 1fr;
+        gap: 6px;
+      }
+
+      .result-title {
+        font-size: 1rem;
+      }
+
+      .val-card {
+        padding: 7px 8px;
+      }
+
+      .val-card .main-val {
+        font-size: 1.06rem;
+      }
+
+      .adv-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .alpha-results {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
   </style>
 </head>
 <body>
-
-  <div id="error-box"></div>
-
-  <!-- MARKA BETONA -->
-  <span class="lbl">1. Marka Betona:</span>
-  <div class="btn-row" id="row-beton"></div>
-
-  <!-- DEBLJINA ŠIPKE -->
-  <span class="lbl">2. Prečnik Šipke ∅ [mm]:</span>
-  <div class="btn-row" id="row-fi"></div>
-
-  <!-- VRSTA MREŽE -->
-  <span class="lbl">3. Vrsta Mreže:</span>
-  <div class="btn-row" id="row-mreza"></div>
-
-  <!-- DEBLJINA PLOČE I GRANIČNA VRIJEDNOST -->
-  <span class="lbl">4. Debljina Elementa / Visina Ploče:</span>
-  <div class="btn-row">
-    <button class="btn btn-green active" id="btn-h-le" onclick="setVisina('le')">Ploča h ≤ 300 mm (Dobre okolnosti donja/gornja)</button>
-    <button class="btn btn-red" id="btn-h-gt" onclick="setVisina('gt')">Ploča h > 300 mm (Loše okolnosti gornja zona)</button>
-    
-    <div style="display: flex; align-items: center; gap: 4px; margin-left: 6px; background: #fff; padding: 2px 6px; border: 1px solid var(--border); border-radius: 3px;">
-      <label for="inp-h-limit" style="font-size: 0.7rem; font-weight: 700; color: #334155;">Granična visina [mm]:</label>
-      <input type="number" id="inp-h-limit" value="300" min="50" step="10" oninput="updateHLimit()" style="padding: 1px 4px; border: 1px solid var(--border); border-radius: 3px; font-size: 0.78rem; height: 22px; width: 55px; outline: none;">
+  <div class="app">
+    <div class="header">
+      <div class="title-wrap">
+        <h1>Sidrenje i preklop armature</h1>
+        <span>DIN EN 1992-1-1 (B500B, f<sub>yd</sub> = 434.8 MPa)</span>
+      </div>
+      <label class="mobile-toggle" title="Suzi prikaz i smanji font za mali prozor">
+        <input type="checkbox" id="mobileMode" />
+        Mobile prikaz
+      </label>
     </div>
-  </div>
 
-  <!-- UDIO PREKLOPA -->
-  <div id="sec-preklop-udio">
-    <span class="lbl">5. Udio Preklopljenih Šipki:</span>
-    <div class="btn-row">
-      <button class="btn btn-green active" id="btn-udio-le33" onclick="setUdio('le33')">≤ 33% preklopa</button>
-      <button class="btn btn-red" id="btn-udio-gt33" onclick="setUdio('gt33')">> 33% preklopa</button>
+    <!-- 1. Klase betona -->
+    <div class="section">
+      <div class="section-label">
+        <span>Klasa betona</span>
+        <small id="concreteInfo">f<sub>ck</sub> = 25 MPa</small>
+      </div>
+      <div class="grid-concrete" id="concreteGrid"></div>
     </div>
-  </div>
 
-  <!-- GEOMETRIJA -->
-  <div class="inputs-grid" id="sec-inputs-geom">
-    <div class="input-field">
-      <label for="inp-c1">Zaštitni sloj c₁ [mm]:</label>
-      <input type="number" id="inp-c1" value="35" min="5" oninput="calculate()">
+    <!-- 2. Šipke Ø6 do Ø50 -->
+    <div class="section">
+      <div class="section-label">
+        <span>Šipke (Ø6 – Ø50)</span>
+        <small id="rebarInfo">Odabrano: Ø16 mm</small>
+      </div>
+      <div class="grid-bars" id="barsGrid"></div>
     </div>
-    <div class="input-field">
-      <label for="inp-a">Svijetli razmak a [mm]:</label>
-      <input type="number" id="inp-a" value="150" min="5" oninput="calculate()">
-    </div>
-    <div class="geom-info" id="geom-status">Geometrijski uslov: -</div>
-  </div>
 
-  <!-- REZULTATI -->
-  <div class="results-card">
-    <div class="zones-grid">
-      <!-- DONJA ZONA -->
-      <div class="zone-box vbi-style" id="box-donja">
-        <div class="zone-head">
-          <span>DONJA ZONA</span>
-          <small style="font-size:0.68rem; font-weight:600;">(VB I - DOBRE)</small>
+    <!-- 3. Q i R mreže -->
+    <div class="section">
+      <div class="section-label">
+        <span>Armaturne mreže (Q i R)</span>
+        <small id="meshInfo">DIN 488</small>
+      </div>
+      <div class="grid-meshes" id="qMeshGrid"></div>
+      <div class="grid-meshes" id="rMeshGrid"></div>
+    </div>
+
+    <!-- 4. Rezultati: Sidrenje i Preklop -->
+    <div class="results-box">
+      <div class="error-banner" id="errorBanner"></div>
+
+      <div class="result-row">
+        <div class="result-title">
+          Sidrenje
+          <small id="anchorFormulaLabel">l<sub>b,rqd</sub></small>
         </div>
-        
-        <div class="res-block" id="res-sidrenje-donja-box">
-          <div class="res-title">DUŽINA SIDRENJA (l<sub>b,rqd</sub>)</div>
-          <div class="res-val"><span id="val-sid-donja">-</span> <span class="res-unit">cm</span></div>
+        <div class="val-card good" id="cardAnchorGood" title="Klikni za kopiranje (cm)">
+          <span class="cond">Dobri uslovi (η₁ = 1.0)</span>
+          <span class="main-val" id="anchorGoodMain">—</span>
+          <span class="sec-val" id="anchorGoodSub">—</span>
         </div>
-
-        <div class="res-block">
-          <div class="res-title">DUŽINA PREKLOPA (l<sub>0</sub>)</div>
-          <div class="res-val" id="val-prk-donja">-</div>
+        <div class="val-card bad" id="cardAnchorBad" title="Klikni za kopiranje (cm)">
+          <span class="cond">Loši uslovi (η₁ = 0.7)</span>
+          <span class="main-val" id="anchorBadMain">—</span>
+          <span class="sec-val" id="anchorBadSub">—</span>
         </div>
       </div>
 
-      <!-- GORNJA ZONA -->
-      <div class="zone-box vbi-style" id="box-gornja">
-        <div class="zone-head">
-          <span>GORNJA ZONA</span>
-          <small id="tag-gornja-vb" style="font-size:0.68rem; font-weight:600;">(VB I - DOBRE)</small>
+      <div class="result-row">
+        <div class="result-title">
+          Preklop
+          <small id="lapFactorLabel">l<sub>0</sub> (×2.0)</small>
+        </div>
+        <div class="val-card good" id="cardLapGood" title="Klikni za kopiranje (cm)">
+          <span class="cond">Dobri uslovi (η₁ = 1.0)</span>
+          <span class="main-val" id="lapGoodMain">—</span>
+          <span class="sec-val" id="lapGoodSub">—</span>
+        </div>
+        <div class="val-card bad" id="cardLapBad" title="Klikni za kopiranje (cm)">
+          <span class="cond">Loši uslovi (η₁ = 0.7)</span>
+          <span class="main-val" id="lapBadMain">—</span>
+          <span class="sec-val" id="lapBadSub">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Parametri proračuna -->
+    <div class="params-bar" id="paramsBar"></div>
+
+    <!-- 5. Napredno podešavanje alfa koeficijenata -->
+    <div class="advanced-footer">
+      <div class="adv-toggle-row">
+        <label class="adv-checkbox-label">
+          <input type="checkbox" id="advancedToggle" />
+          Napredno (α₁ – α₇ koeficijenti)
+        </label>
+        <button type="button" class="adv-reset-btn" id="advResetBtn">Reset</button>
+      </div>
+
+      <div class="adv-panel" id="advPanel">
+        <!-- Grupa 1: Opće i A_s,pot / A_s,usv -->
+        <div class="adv-group">
+          <div class="adv-group-title">
+            <span>Opći parametri i iskorištenost armature</span>
+          </div>
+          <div class="adv-grid">
+            <div class="adv-field">
+              <label for="stressType">Vrsta naprezanja</label>
+              <select id="stressType">
+                <option value="tension" selected>Zatezanje</option>
+                <option value="compression">Pritisak</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label for="asPotInput" id="asPotLabel">A<sub>s,pot</sub> (potrebno)</label>
+              <input type="number" id="asPotInput" min="0.01" step="0.05" value="1.00" />
+            </div>
+            <div class="adv-field">
+              <label for="asUsvInput" id="asUsvLabel">A<sub>s,usv</sub> (usvojeno)</label>
+              <input type="number" id="asUsvInput" min="0.01" step="0.05" value="1.00" />
+            </div>
+          </div>
         </div>
 
-        <div class="res-block" id="res-sidrenje-gornja-box">
-          <div class="res-title">DUŽINA SIDRENJA (l<sub>b,rqd</sub>)</div>
-          <div class="res-val"><span id="val-sid-gornja">-</span> <span class="res-unit">cm</span></div>
+        <!-- Grupa 2: Način sidrenja (alpha 1, alpha 2, alpha 4 i kombinacija 1*4) -->
+        <div class="adv-group">
+          <div class="adv-group-title">
+            <span>Način sidrenja i zaštitni sloj (α₁, α₂, α₄)</span>
+          </div>
+          <div class="adv-grid-2">
+            <div class="adv-field">
+              <label for="barShape">Oblik kraja šipke (α₁)</label>
+              <select id="barShape">
+                <option value="straight" selected>Šipka sa pravim krajem (α₁ = 1.0)</option>
+                <option value="hook">Kuka / pravougaona kuka (α₁ = 0.7 / 1.0)</option>
+                <option value="loop">Petlja (α₁ = 0.7 / 0.5 / 1.0)</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label for="cdInput">Zaštitni sloj c<sub>d</sub> [mm] (α₂ = 1.0 po pravilu)</label>
+              <input type="number" id="cdInput" min="0" max="400" step="1" value="50" />
+            </div>
+          </div>
+
+          <!-- Dodatni uslovi za kuku / petlju (Fusnote 1 i 2) -->
+          <div class="sub-box hidden" id="hookOptionsBox">
+            <label class="check-inline">
+              <input type="checkbox" id="bendAllConditions" checked />
+              Ispunjeni svi uslovi fusnote 1: c<sub>d</sub> ≥ 3Ø + poprečni pritisak + gusto uzengijanje
+            </label>
+            <div class="adv-grid-2 hidden" id="loopMandrelRow" style="margin-top:6px;">
+              <div class="adv-field">
+                <label for="mandrelDInput">Prečnik savijanja petlje D [mm] (fusnota 2: D ≥ 15Ø)</label>
+                <input type="number" id="mandrelDInput" min="0" max="1500" step="5" value="160" />
+              </div>
+              <div class="sub-box-hint" style="align-self:center;">
+                Ako je D ≥ 15Ø i c<sub>d</sub> &gt; 3Ø (uz uslove fusnote 1), α₁ = 0.5.
+              </div>
+            </div>
+          </div>
+
+          <!-- Zavarene poprečne šipke (alpha 4) -->
+          <div class="sub-box" style="margin-top:7px;">
+            <div class="adv-grid-2">
+              <div class="adv-field">
+                <label for="weldedMode">Zavarene poprečne šipke na ≥ 5Ø od l<sub>b,eq</sub> (α₄)</label>
+                <select id="weldedMode">
+                  <option value="none" selected>Nema zavarene poprečne šipke (α₄ = 1.0)</option>
+                  <option value="one">Min. 1 zavarena poprečna šipka (α₄ = 0.7)</option>
+                  <option value="two">Min. 2 zavarene šipke unutar l<sub>b,rqd</sub> (α₄ = 0.5)*</option>
+                </select>
+              </div>
+              <div class="adv-field hidden" id="doubleBarBox">
+                <label class="check-inline" style="margin-top:14px;">
+                  <input type="checkbox" id="isDoubleBar" />
+                  Dupla šipka (svežanj, dozvoljeno do Ø12 mm)
+                </label>
+              </div>
+            </div>
+            <div class="sub-box-hint" id="weldedHint">
+              *α₄ = 0.5 važi samo za zatezanje, pravi kraj, razmak zavarenih šipki 5Ø (odn. 50 mm) ≤ s &lt; 100 mm i Ø ≤ 16 mm (Ø ≤ 12 mm za duple šipke).
+            </div>
+          </div>
         </div>
 
-        <div class="res-block">
-          <div class="res-title">DUŽINA PREKLOPA (l<sub>0</sub>)</div>
-          <div class="res-val" id="val-prk-gornja">-</div>
+        <!-- Grupa 3: Poprečna armatura (alpha 3) i Poprečni pritisak (alpha 5) -->
+        <div class="adv-group">
+          <div class="adv-group-title">
+            <span>Poprečna armatura (α₃) i poprečni pritisak (α₅)</span>
+          </div>
+          <div class="adv-grid">
+            <div class="adv-field">
+              <label for="kFactor">Položaj poprečne armature K (α₃)</label>
+              <select id="kFactor">
+                <option value="0.10" selected>K = 0.10 (unutar prečnika D kuke)</option>
+                <option value="0.05">K = 0.05 (van D, u pravcu ose elem.)</option>
+                <option value="0.00">K = 0.00 (nije u pravcu ose elem.)</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label for="elementType">Element za ΣA<sub>st,min</sub> (α₃)</label>
+              <select id="elementType">
+                <option value="beam" selected>Greda (ΣA<sub>st,min</sub> = 0.25·A<sub>s</sub>)</option>
+                <option value="slab">Ploča (ΣA<sub>st,min</sub> = 0)</option>
+              </select>
+            </div>
+            <div class="adv-field">
+              <label for="sumAstInput">ΣA<sub>st</sub> unutar l<sub>bd</sub> [cm²] (α₃)</label>
+              <input type="number" id="sumAstInput" min="0" step="0.1" value="0.00" />
+            </div>
+          </div>
+
+          <div class="adv-grid-2" style="margin-top:7px;">
+            <div class="adv-field">
+              <label for="alpha5Mode">Način oslanjanja / poprečni pritisak (α₅)</label>
+              <select id="alpha5Mode">
+                <option value="pressure" selected>Poprečni pritisak p u GSN (α₅ = 1 - 0.04p)</option>
+                <option value="direct">Direktno oslanjanje (α₅ = 2/3 ≈ 0.67)</option>
+                <option value="cover10d">Zaštitni sloj ≥ 10Ø sa svih strana (α₅ = 2/3)</option>
+              </select>
+            </div>
+            <div class="adv-field" id="pressureField">
+              <label for="pressureInput">Poprečni pritisak p [N/mm² = MPa]</label>
+              <input type="number" id="pressureInput" min="0" max="25" step="0.1" value="0.0" />
+            </div>
+            <div class="adv-field hidden" id="lapSpacingField">
+              <label class="check-inline" style="margin-top:14px;">
+                <input type="checkbox" id="lapSLe10d" />
+                Preklop sa osovinskim razmakom s ≤ 10Ø (tad α₅ = 1.0)
+              </label>
+            </div>
+          </div>
         </div>
+
+        <!-- Grupa 4: Preklop šipki (alpha 6) i Preklop mreža (alpha 7) -->
+        <div class="adv-group">
+          <div class="adv-group-title">
+            <span id="lapGroupTitle">Koeficijent udjela preklopa (α₆)</span>
+          </div>
+
+          <!-- Kontrole za šipke (alpha 6) -->
+          <div id="alpha6Box">
+            <div class="adv-grid-2">
+              <div class="adv-field">
+                <label for="lapRatio">Udio nastavljenih šipki u jednom redu</label>
+                <select id="lapRatio">
+                  <option value="gt33" selected>&gt; 33 % (puni preklop / veći udio)</option>
+                  <option value="le33">≤ 33 % (smaknuti preklop)</option>
+                </select>
+              </div>
+              <div class="adv-field">
+                <label class="check-inline" style="margin-top:14px;">
+                  <input type="checkbox" id="lapWideSpacing" />
+                  Veliki razmak: a ≥ 8Ø i c₁ ≥ 4Ø (odn. s ≥ 10Ø i s₀ ≥ 5Ø)
+                </label>
+              </div>
+            </div>
+            <div class="sub-box-hint">
+              Fusnote 1 i 2 (Tab. 8.3DE): Pri velikom razmaku preklopa α₆ se smanjuje (1.2→1.0; 1.4→1.0; 2.0→1.4). Za pritisak α₆ = 1.0.
+            </div>
+          </div>
+
+          <!-- Kontrole za mreže (alpha 7 / preklop u 1 ili 2 nivoa) -->
+          <div id="alpha7Box" class="hidden">
+            <div class="adv-grid-2">
+              <div class="adv-field">
+                <label for="meshLapType">Vrsta preklopa mreže (3.2.1 / 3.2.2)</label>
+                <select id="meshLapType">
+                  <option value="two_levels" selected>Preklop u dva nivoa (koristi α₇)</option>
+                  <option value="one_level">Preklop u jednom nivou (kao šipke, α₃ = 1.0)</option>
+                </select>
+              </div>
+              <div class="adv-field">
+                <label for="sqInput">Razmak zavarenih poprečnih šipki s<sub>q</sub> [mm]</label>
+                <input type="number" id="sqInput" min="50" max="500" step="5" value="150" />
+              </div>
+            </div>
+            <div class="sub-box-hint">
+              α₇ = 0.4 + a<sub>s,usv</sub> / 8 (1.0 ≤ α₇ ≤ 2.0), gdje je a<sub>s,usv</sub> u cm²/m. Minimalni preklop l<sub>0,min</sub> = max(0.3·α₇·l<sub>b,rqd</sub>; s<sub>q</sub>; 200 mm).
+            </div>
+          </div>
+        </div>
+
+        <!-- Prikaz svih izračunatih alfa koeficijenata -->
+        <div class="alpha-results" id="alphaResults"></div>
+        <div class="alpha-note" id="alphaNote"></div>
       </div>
     </div>
   </div>
 
-  <!-- TABELA CIJELOG REDA -->
-  <span class="lbl">Prikaz izabranih uslova iz tabele:</span>
-  <div class="table-sec">
-    <div id="table-output">Učitavanje podataka...</div>
-  </div>
+  <div class="toast" id="toast">Kopirano!</div>
 
   <script>
-    let dbData = null;
-    let state = { beton: "C25/30", mode: "rebar", fi: 12, mreza: null, visina: "le", preklopUdio: "le33" };
+    const CONCRETE_CLASSES = [
+      { name: "C12/15", fck: 12 },
+      { name: "C16/20", fck: 16 },
+      { name: "C20/25", fck: 20 },
+      { name: "C25/30", fck: 25 },
+      { name: "C30/37", fck: 30 },
+      { name: "C35/45", fck: 35 },
+      { name: "C40/50", fck: 40 },
+      { name: "C45/55", fck: 45 },
+      { name: "C50/60", fck: 50 }
+    ];
 
-    const concreteList = ["C12/15", "C16/20", "C20/25", "C25/30", "C30/37", "C35/45", "C40/50", "C45/55", "C50/60", "C55/67", "C60/75", "C70/85", "C80/95", "C90/105", "C100/115"];
-    const fiList = [6, 8, 10, 12, 14, 16, 20, 25, 28, 32, 40, 50];
-    const mrezaList = ["Q188A", "Q257A", "Q335A", "Q424A", "Q524A", "Q636A", "R188A", "R257A", "R335A", "R424A", "R524A"];
+    const BAR_DIAMETERS = [6, 8, 10, 12, 14, 16, 18, 20, 22, 25, 28, 32, 36, 40, 50];
 
-    window.onload = async function() {
-      // 1. Učitavanje JSON fajla
-      try {
-        const response = await fetch('./tabele_armature.json');
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: Datoteka nije pronađena na serveru.`);
-        }
-        dbData = await response.json();
-      } catch (err) {
-        showError("GREŠKA PRI UČITAVANJU: " + err.message);
-        return;
+    // Standardne Q i R mreže prema DIN 488 (sa as u cm2/m i razmakom poprečnih žica sq u mm)
+    const Q_MESHES = [
+      { code: "Q188", d: 6, as: 1.88, sq: 150, sub: "Ø6", desc: "Ø6/6 · 150×150 (1.88 cm²/m)" },
+      { code: "Q257", d: 7, as: 2.57, sq: 150, sub: "Ø7", desc: "Ø7/7 · 150×150 (2.57 cm²/m)" },
+      { code: "Q335", d: 8, as: 3.35, sq: 150, sub: "Ø8", desc: "Ø8/8 · 150×150 (3.35 cm²/m)" },
+      { code: "Q424", d: 9, as: 4.24, sq: 150, sub: "Ø9", desc: "Ø9/9 · 150×150 (4.24 cm²/m)" },
+      { code: "Q524", d: 10, as: 5.24, sq: 150, sub: "Ø10", desc: "Ø10/10 · 150×150 (5.24 cm²/m)" },
+      {
+        code: "Q636",
+        d: 9,
+        as: 6.36,
+        sq: 125,
+        dTrans: 10,
+        asTrans: 6.28,
+        sqTrans: 100,
+        sub: "Ø9/Ø10",
+        desc: "Podužno Ø9/100 (6.36 cm²/m) · Poprečno Ø10/125 (6.28 cm²/m)"
       }
+    ];
 
-      // 2. Inicijalizacija dugmadi i proračun odvojeno
-      try {
-        initButtons();
-        updateHLimit();
-      } catch (calcErr) {
-        console.error("Greška u proračunu:", calcErr);
-        showError("GREŠKA U SKRIPTI PRORAČUNA: " + calcErr.message);
-      }
+    const R_MESHES = [
+      { code: "R188", d: 6, as: 1.88, sq: 250, sub: "Ø6", desc: "Ø6/6 · 150×250 (1.88 cm²/m)" },
+      { code: "R257", d: 7, as: 2.57, sq: 250, sub: "Ø7", desc: "Ø7/6 · 150×250 (2.57 cm²/m)" },
+      { code: "R335", d: 8, as: 3.35, sq: 250, sub: "Ø8", desc: "Ø8/6 · 150×250 (3.35 cm²/m)" },
+      { code: "R424", d: 9, as: 4.24, sq: 250, sub: "Ø9", desc: "Ø9/8 · 150×250 (4.24 cm²/m)" },
+      { code: "R524", d: 10, as: 5.24, sq: 250, sub: "Ø10", desc: "Ø10/8 · 150×250 (5.24 cm²/m)" },
+      { code: "R636", d: 9, as: 6.36, sq: 250, sub: "Ø9", desc: "Ø9/6 · 100×250 (6.36 cm²/m)" }
+    ];
+
+    let state = {
+      fck: 25,
+      concreteName: "C25/30",
+      mode: "bar", // "bar" ili "mesh"
+      meshCode: "",
+      meshDir: "long", // "long" ili "trans" za Q636
+      d: 16,
+      selectedLabel: "Ø16 mm",
+      meshDesc: "",
+      advanced: false
     };
 
-    function showError(msg) {
-      const errBox = document.getElementById("error-box");
-      errBox.style.display = "block";
-      errBox.textContent = msg;
-      document.getElementById("table-output").innerHTML = "<b style='color:#dc2626;'>Greška. Proračun obustavljen.</b>";
+    const FYK = 500;
+    const GAMMA_S = 1.15;
+    const FYD = FYK / GAMMA_S; // 434.7826 MPa
+
+    function clamp(val, min, max) {
+      return Math.min(max, Math.max(min, val));
     }
 
-    function initButtons() {
-      const betonRow = document.getElementById("row-beton");
-      betonRow.innerHTML = "";
-      concreteList.forEach(c => {
-        const btn = document.createElement("button");
-        btn.className = `btn btn-blue ${c === state.beton ? 'active' : ''}`;
-        btn.textContent = c;
-        btn.onclick = () => { state.beton = c; updateActiveButtons("row-beton", c); calculate(); };
-        betonRow.appendChild(btn);
+    function barAreaCm2(dMm) {
+      return (Math.PI * Math.pow(dMm / 10, 2)) / 4;
+    }
+
+    function getMeshObj(code) {
+      return Q_MESHES.find((m) => m.code === code) || R_MESHES.find((m) => m.code === code);
+    }
+
+    function syncDefaultsForSelection() {
+      const d = state.d;
+      document.getElementById("cdInput").value = Math.max(30, 3 * d + 5);
+      document.getElementById("mandrelDInput").value = 15 * d;
+
+      if (state.mode === "mesh") {
+        const m = getMeshObj(state.meshCode);
+        const asVal = state.meshCode === "Q636" && state.meshDir === "trans" ? m.asTrans : m.as;
+        const sqVal = state.meshCode === "Q636" && state.meshDir === "trans" ? m.sqTrans : m.sq;
+
+        document.getElementById("asPotLabel").innerHTML = "a<sub>s,pot</sub> [cm²/m]";
+        document.getElementById("asUsvLabel").innerHTML = "a<sub>s,usv</sub> [cm²/m]";
+        document.getElementById("asPotInput").value = asVal.toFixed(2);
+        document.getElementById("asUsvInput").value = asVal.toFixed(2);
+        document.getElementById("sqInput").value = sqVal;
+      } else {
+        const asBar = barAreaCm2(d);
+        document.getElementById("asPotLabel").innerHTML = "A<sub>s,pot</sub> [cm²]";
+        document.getElementById("asUsvLabel").innerHTML = "A<sub>s,usv</sub> [cm²]";
+        document.getElementById("asPotInput").value = asBar.toFixed(2);
+        document.getElementById("asUsvInput").value = asBar.toFixed(2);
+      }
+    }
+
+    function initUI() {
+      // Desktop "Mobile prikaz" checkbox
+      const mobileToggle = document.getElementById("mobileMode");
+      const savedCompact = localStorage.getItem("ec2_anchor_compact") === "1";
+      mobileToggle.checked = savedCompact;
+      document.body.classList.toggle("compact-mode", savedCompact);
+
+      mobileToggle.addEventListener("change", () => {
+        document.body.classList.toggle("compact-mode", mobileToggle.checked);
+        localStorage.setItem("ec2_anchor_compact", mobileToggle.checked ? "1" : "0");
       });
 
-      const fiRow = document.getElementById("row-fi");
-      fiRow.innerHTML = "";
-      fiList.forEach(f => {
+      // Render klase betona
+      const concreteGrid = document.getElementById("concreteGrid");
+      CONCRETE_CLASSES.forEach((c) => {
         const btn = document.createElement("button");
-        btn.className = `btn btn-blue ${f === state.fi && state.mode === 'rebar' ? 'active' : ''}`;
-        btn.textContent = `∅ ${f}`;
-        btn.onclick = () => {
-          state.mode = 'rebar'; state.fi = f; state.mreza = null;
-          updateActiveButtons("row-fi", `∅ ${f}`); clearActiveButtons("row-mreza"); calculate();
+        btn.type = "button";
+        btn.className = "sel-btn" + (c.fck === state.fck ? " active" : "");
+        btn.textContent = c.name;
+        btn.dataset.fck = c.fck;
+        btn.addEventListener("click", () => {
+          state.fck = c.fck;
+          state.concreteName = c.name;
+          updateActiveButtons();
+          calculate();
+        });
+        concreteGrid.appendChild(btn);
+      });
+
+      // Render šipke
+      const barsGrid = document.getElementById("barsGrid");
+      BAR_DIAMETERS.forEach((d) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sel-btn" + (state.mode === "bar" && state.d === d ? " active" : "");
+        btn.textContent = `Ø${d}`;
+        btn.dataset.d = d;
+        btn.addEventListener("click", () => {
+          state.mode = "bar";
+          state.meshCode = "";
+          state.d = d;
+          state.selectedLabel = `Ø${d} mm`;
+          state.meshDesc = "";
+          syncDefaultsForSelection();
+          updateActiveButtons();
+          calculate();
+        });
+        barsGrid.appendChild(btn);
+      });
+
+      // Render Q i R mreže
+      renderMeshes(Q_MESHES, document.getElementById("qMeshGrid"));
+      renderMeshes(R_MESHES, document.getElementById("rMeshGrid"));
+
+      // Napredno checkbox i kontrole
+      const advToggle = document.getElementById("advancedToggle");
+      const advPanel = document.getElementById("advPanel");
+      const advResetBtn = document.getElementById("advResetBtn");
+
+      advToggle.addEventListener("change", () => {
+        state.advanced = advToggle.checked;
+        advPanel.classList.toggle("open", state.advanced);
+        advResetBtn.style.display = state.advanced ? "inline-block" : "none";
+        calculate();
+      });
+
+      advResetBtn.addEventListener("click", () => {
+        document.getElementById("stressType").value = "tension";
+        document.getElementById("barShape").value = "straight";
+        document.getElementById("bendAllConditions").checked = true;
+        document.getElementById("weldedMode").value = "none";
+        document.getElementById("isDoubleBar").checked = false;
+        document.getElementById("kFactor").value = "0.10";
+        document.getElementById("elementType").value = "beam";
+        document.getElementById("sumAstInput").value = "0.00";
+        document.getElementById("alpha5Mode").value = "pressure";
+        document.getElementById("pressureInput").value = "0.0";
+        document.getElementById("lapSLe10d").checked = false;
+        document.getElementById("lapRatio").value = "gt33";
+        document.getElementById("lapWideSpacing").checked = false;
+        document.getElementById("meshLapType").value = "two_levels";
+        syncDefaultsForSelection();
+        calculate();
+      });
+
+      const controlIds = [
+        "stressType",
+        "asPotInput",
+        "asUsvInput",
+        "barShape",
+        "cdInput",
+        "bendAllConditions",
+        "mandrelDInput",
+        "weldedMode",
+        "isDoubleBar",
+        "kFactor",
+        "elementType",
+        "sumAstInput",
+        "alpha5Mode",
+        "pressureInput",
+        "lapSLe10d",
+        "lapRatio",
+        "lapWideSpacing",
+        "meshLapType",
+        "sqInput"
+      ];
+
+      controlIds.forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener("input", calculate);
+        el.addEventListener("change", calculate);
+      });
+
+      // Kopiranje klikom na karticu rezultata
+      ["cardAnchorGood", "cardAnchorBad", "cardLapGood", "cardLapBad"].forEach((id) => {
+        document.getElementById(id).addEventListener("click", () => {
+          const val = document.getElementById(id).dataset.copyVal;
+          if (val && navigator.clipboard) {
+            navigator.clipboard.writeText(val);
+            showToast(`Kopirano: ${val} cm`);
+          }
+        });
+      });
+
+      syncDefaultsForSelection();
+      calculate();
+    }
+
+    function renderMeshes(list, container) {
+      list.forEach((m) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "sel-btn";
+        btn.dataset.mesh = m.code;
+        btn.innerHTML = `<span>${m.code}</span><span class="sub">${m.sub}</span>`;
+        btn.addEventListener("click", () => {
+          state.mode = "mesh";
+          state.meshCode = m.code;
+          state.meshDir = "long";
+          state.d = m.d;
+          state.selectedLabel = m.code === "Q636" ? "Q636 podužno (Ø9/100)" : `${m.code} (Ø${m.d} mm)`;
+          state.meshDesc = m.desc;
+          syncDefaultsForSelection();
+          updateActiveButtons();
+          calculate();
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function updateActiveButtons() {
+      document.querySelectorAll("#concreteGrid .sel-btn").forEach((b) => {
+        b.classList.toggle("active", Number(b.dataset.fck) === state.fck);
+      });
+
+      document.querySelectorAll("#barsGrid .sel-btn").forEach((b) => {
+        b.classList.toggle("active", state.mode === "bar" && Number(b.dataset.d) === state.d);
+      });
+
+      document.querySelectorAll("#qMeshGrid .sel-btn, #rMeshGrid .sel-btn").forEach((b) => {
+        b.classList.toggle("active", state.mode === "mesh" && state.meshCode === b.dataset.mesh);
+      });
+    }
+
+    function updateMeshHeader() {
+      const meshInfoEl = document.getElementById("meshInfo");
+      if (state.mode === "mesh" && state.meshCode === "Q636") {
+        meshInfoEl.innerHTML = `
+          <span>Podužno Ø9/100 · Poprečno Ø10/125</span>
+          <button type="button" class="dir-pill ${state.meshDir === "long" ? "active" : ""}" id="btnQ636Long">Podužno Ø9</button>
+          <button type="button" class="dir-pill ${state.meshDir === "trans" ? "active" : ""}" id="btnQ636Trans">Poprečno Ø10</button>
+        `;
+        document.getElementById("btnQ636Long").addEventListener("click", () => {
+          state.meshDir = "long";
+          state.d = 9;
+          state.selectedLabel = "Q636 podužno (Ø9/100)";
+          syncDefaultsForSelection();
+          calculate();
+        });
+        document.getElementById("btnQ636Trans").addEventListener("click", () => {
+          state.meshDir = "trans";
+          state.d = 10;
+          state.selectedLabel = "Q636 poprečno (Ø10/125)";
+          syncDefaultsForSelection();
+          calculate();
+        });
+      } else {
+        meshInfoEl.textContent = state.meshDesc ? state.meshDesc : "DIN 488";
+      }
+    }
+
+    function updateAdvancedVisibility() {
+      const barShape = document.getElementById("barShape").value;
+      const weldedMode = document.getElementById("weldedMode").value;
+      const alpha5Mode = document.getElementById("alpha5Mode").value;
+      const meshLapType = document.getElementById("meshLapType").value;
+
+      // Hook / Loop box
+      document.getElementById("hookOptionsBox").classList.toggle("hidden", barShape === "straight");
+      document.getElementById("loopMandrelRow").classList.toggle("hidden", barShape !== "loop");
+
+      // Double bar checkbox for alpha4 = 0.5
+      document.getElementById("doubleBarBox").classList.toggle("hidden", weldedMode !== "two");
+
+      // Alpha 5 pressure vs direct/cover10d
+      document.getElementById("pressureField").classList.toggle("hidden", alpha5Mode !== "pressure");
+      document.getElementById("lapSpacingField").classList.toggle("hidden", alpha5Mode === "pressure");
+
+      // Mesh vs Bar lap UI
+      const isMesh = state.mode === "mesh";
+      document.getElementById("alpha7Box").classList.toggle("hidden", !isMesh);
+      const showAlpha6 = !isMesh || meshLapType === "one_level";
+      document.getElementById("alpha6Box").classList.toggle("hidden", !showAlpha6);
+
+      document.getElementById("lapGroupTitle").textContent = isMesh
+        ? "Preklop mreže (α₇ / α₆)"
+        : "Koeficijent udjela preklopa (α₆)";
+    }
+
+    function computeAdvancedModel(d, lbRqdGood, lbRqdBad) {
+      const stressType = document.getElementById("stressType").value;
+      const isCompression = stressType === "compression";
+
+      const asPot = Math.max(0.001, parseFloat(document.getElementById("asPotInput").value) || 1);
+      const asUsv = Math.max(0.001, parseFloat(document.getElementById("asUsvInput").value) || 1);
+      const asRatio = asPot / asUsv;
+
+      const barShape = document.getElementById("barShape").value;
+      const cd = Math.max(0, parseFloat(document.getElementById("cdInput").value) || 0);
+      const bendAllConditions = document.getElementById("bendAllConditions").checked;
+      const mandrelD = Math.max(0, parseFloat(document.getElementById("mandrelDInput").value) || 0);
+
+      const weldedMode = document.getElementById("weldedMode").value;
+      const isDoubleBar = document.getElementById("isDoubleBar").checked;
+
+      const K = parseFloat(document.getElementById("kFactor").value) || 0;
+      const elementType = document.getElementById("elementType").value;
+      const sumAst = Math.max(0, parseFloat(document.getElementById("sumAstInput").value) || 0);
+
+      const alpha5Mode = document.getElementById("alpha5Mode").value;
+      const p = Math.max(0, parseFloat(document.getElementById("pressureInput").value) || 0);
+      const lapSLe10d = document.getElementById("lapSLe10d").checked;
+
+      const lapRatio = document.getElementById("lapRatio").value;
+      const lapWideSpacing = document.getElementById("lapWideSpacing").checked;
+
+      const isMesh = state.mode === "mesh";
+      const meshLapType = document.getElementById("meshLapType").value;
+      const sq = Math.max(0, parseFloat(document.getElementById("sqInput").value) || 0);
+
+      const notes = [];
+      let forbiddenError = "";
+
+      // Provjera zabrane: Pritisak + kuka/petlja (Tab. 8.2 fusnota 5)
+      if (isCompression && barShape !== "straight") {
+        forbiddenError =
+          "NIJE DOZVOLJENO: Sidrenje pritisnutih šipki sa kukom ili petljom na kraju nije dozvoljeno (DIN EN 1992-1-1, Tab. 8.2, fusnota 5)!";
+      }
+
+      // 1. alpha_1 (Način sidrenja - Red 1 i 2)
+      let a1 = 1.0;
+      const footnote1Favorable = bendAllConditions && cd >= 3 * d;
+
+      if (!isCompression && barShape !== "straight") {
+        if (!footnote1Favorable) {
+          a1 = 1.0;
+          notes.push("α₁ = 1.0 (vrijednost u zagradi jer nije ispunjen uslov c_d ≥ 3Ø + poprečni pritisak + gusto uzengijanje).");
+        } else if (barShape === "loop" && mandrelD >= 15 * d && cd > 3 * d) {
+          a1 = 0.5;
+          notes.push("α₁ = 0.5 (petlja sa D ≥ 15Ø i c_d > 3Ø, fusnota 2).");
+        } else {
+          a1 = 0.7;
+        }
+      }
+
+      // 2. alpha_2 (Zaštitni sloj - po pravilu 1.0 prema poglavlju 2.2)
+      const a2 = 1.0;
+
+      // 3. alpha_3 (Poprečna armatura - Red 3)
+      let a3 = 1.0;
+      let lambda = 0;
+      if (!isCompression && !isMesh) {
+        const AsSingle = barAreaCm2(d);
+        const sumAstMin = elementType === "beam" ? 0.25 * AsSingle : 0;
+        lambda = Math.max(0, (sumAst - sumAstMin) / AsSingle);
+        a3 = clamp(1 - K * lambda, 0.7, 1.0);
+      } else if (isMesh) {
+        a3 = 1.0;
+      }
+
+      // 4. alpha_4 (Zavarene poprečne šipke - Red 4 i fusnota 4)
+      let a4 = 1.0;
+      if (weldedMode === "one") {
+        a4 = 0.7;
+      } else if (weldedMode === "two") {
+        const maxDAllowed = isDoubleBar ? 12 : 16;
+        if (!isCompression && barShape === "straight" && d <= maxDAllowed) {
+          a4 = 0.5;
+          notes.push(`α₄ = 0.5 (min. 2 zavarene šipke unutar l_b,rqd, 5Ø ≤ s < 100 mm, Ø ≤ ${maxDAllowed} mm).`);
+        } else {
+          a4 = 0.7;
+          notes.push(
+            `α₄ = 0.7 umjesto 0.5 (α₄ = 0.5 vrijedi samo za zatezanje, pravi kraj i Ø ≤ ${maxDAllowed} mm).`
+          );
+        }
+      }
+
+      // 5. Kombinacija reda 2 i reda 4 (alpha_1 * alpha_4)
+      let a1a4Anchor = a1 * a4;
+      if (!isCompression && barShape !== "straight" && weldedMode !== "none") {
+        // Red 5 tabele: 0.5 ako su ispunjeni uslovi fusnote 1, inace 0.7
+        a1a4Anchor = footnote1Favorable ? 0.5 : 0.7;
+        notes.push(
+          `Kombinacija kuke/petlje i zavarene šipke (red 5): α₁·α₄ = ${a1a4Anchor.toFixed(2)}.`
+        );
+      }
+
+      // 6. alpha_5 (Poprečni pritisak - Red 6 i fusnote 6 i 7)
+      let a5Anchor = 1.0;
+      let a5Lap = 1.0;
+      if (alpha5Mode === "pressure") {
+        a5Anchor = clamp(1 - 0.04 * p, 0.7, 1.0);
+        a5Lap = a5Anchor;
+      } else if (alpha5Mode === "direct") {
+        a5Anchor = 2 / 3;
+        a5Lap = lapSLe10d ? 1.0 : 2 / 3;
+        if (lapSLe10d) {
+          notes.push("Direktno oslanjanje: α₅ = 2/3 za sidrenje, ali α₅ = 1.0 za preklop jer je s ≤ 10Ø.");
+        }
+      } else if (alpha5Mode === "cover10d") {
+        a5Anchor = 2 / 3;
+        a5Lap = lapSLe10d ? 1.0 : 2 / 3;
+        if (lapSLe10d) {
+          notes.push("Zaštitni sloj ≥ 10Ø: α₅ = 2/3 za sidrenje, ali α₅ = 1.0 za preklop jer je s ≤ 10Ø.");
+        }
+      }
+
+      // 7. alpha_6 (Udio preklopa - Tabela 8.3DE)
+      let a6 = 1.0;
+      if (isCompression) {
+        a6 = 1.0;
+      } else if (lapRatio === "le33") {
+        if (d < 16) {
+          a6 = lapWideSpacing ? 1.0 : 1.2;
+        } else {
+          a6 = lapWideSpacing ? 1.0 : 1.4;
+        }
+      } else {
+        if (d < 16) {
+          a6 = lapWideSpacing ? 1.0 : 1.4;
+        } else {
+          a6 = lapWideSpacing ? 1.4 : 2.0;
+        }
+      }
+
+      // 8. alpha_7 (Mreže u dva nivoa - 3.2.2)
+      let a7 = 1.0;
+      if (isMesh) {
+        a7 = clamp(0.4 + asUsv / 8, 1.0, 2.0);
+      }
+
+      // === PRORAČUN SIDRENJA l_bd >= l_b,min ===
+      const anchorFactor = a1a4Anchor * a2 * a3 * a5Anchor;
+
+      function calcAnchorMm(lbRqd) {
+        const lRaw = anchorFactor * lbRqd * asRatio;
+        let lbMin;
+        if (isCompression) {
+          lbMin = Math.max(0.6 * lbRqd, 10 * d, 100);
+        } else {
+          const dMult = alpha5Mode === "direct" ? 6.7 : 10.0;
+          lbMin = Math.max(0.3 * a1a4Anchor * lbRqd, dMult * d, 100);
+        }
+        return {
+          val: Math.max(lRaw, lbMin),
+          isMin: lbMin > lRaw + 0.05
         };
-        fiRow.appendChild(btn);
-      });
+      }
 
-      const mrezaRow = document.getElementById("row-mreza");
-      mrezaRow.innerHTML = "";
-      mrezaList.forEach(m => {
-        const btn = document.createElement("button");
-        btn.className = "btn btn-blue";
-        btn.textContent = m;
-        btn.onclick = () => {
-          state.mode = 'mreza'; state.mreza = m;
-          updateActiveButtons("row-mreza", m); clearActiveButtons("row-fi"); calculate();
-        };
-        mrezaRow.appendChild(btn);
-      });
-    }
+      // === PRORAČUN PREKLOPA l_0 >= l_0,min ===
+      function calcLapMm(lbRqd) {
+        if (isMesh && meshLapType === "two_levels") {
+          if (isCompression) {
+            // U pritisnutoj zoni l_0 >= 1.0 * l_b,rqd
+            const lRaw = 1.0 * lbRqd * asRatio;
+            const l0Min = Math.max(1.0 * lbRqd, sq, 200);
+            return {
+              val: Math.max(lRaw, l0Min),
+              isMin: l0Min > lRaw + 0.05
+            };
+          } else {
+            const lRaw = lbRqd * a7 * asRatio;
+            const l0Min = Math.max(0.3 * a7 * lbRqd, sq, 200);
+            return {
+              val: Math.max(lRaw, l0Min),
+              isMin: l0Min > lRaw + 0.05
+            };
+          }
+        } else {
+          // Šipke ili mreža u jednom nivou (bez alpha_4, uz alpha_1 iz reda 1/2)
+          const lapFactor = a1 * a2 * a3 * a5Lap * a6;
+          const lRaw = lapFactor * lbRqd * asRatio;
+          const minBase = isCompression ? 0.6 * lbRqd : 0.3 * a1 * a6 * lbRqd;
+          const l0Min = Math.max(minBase, 15 * d, 200, isMesh ? sq : 0);
+          return {
+            val: Math.max(lRaw, l0Min),
+            isMin: l0Min > lRaw + 0.05
+          };
+        }
+      }
 
-    function updateActiveButtons(rowId, valText) {
-      document.getElementById(rowId).querySelectorAll(".btn").forEach(b => {
-        if (b.textContent === valText) b.classList.add("active"); else b.classList.remove("active");
-      });
-    }
+      const ancG = calcAnchorMm(lbRqdGood);
+      const ancB = calcAnchorMm(lbRqdBad);
+      const lapG = calcLapMm(lbRqdGood);
+      const lapB = calcLapMm(lbRqdBad);
 
-    function clearActiveButtons(rowId) {
-      document.getElementById(rowId).querySelectorAll(".btn").forEach(b => b.classList.remove("active"));
-    }
+      if (Math.abs(asRatio - 1.0) > 1e-4) {
+        notes.push(`Odnos armature A_s,pot / A_s,usv = ${asRatio.toFixed(2)}.`);
+      }
+      if (ancG.isMin || ancB.isMin) {
+        notes.push("Za sidrenje je mjerodavna minimalna dužina l_b,min.");
+      }
+      if (lapG.isMin || lapB.isMin) {
+        notes.push("Za preklop je mjerodavna minimalna dužina l_0,min.");
+      }
 
-    function updateHLimit() {
-      if (!dbData) return;
-      const limitVal = document.getElementById("inp-h-limit").value || 300;
-      document.getElementById("btn-h-le").textContent = `Ploča h ≤ ${limitVal} mm (Dobre okolnosti donja/gornja)`;
-      document.getElementById("btn-h-gt").textContent = `Ploča h > ${limitVal} mm (Loše okolnosti gornja zona)`;
-      calculate();
-    }
-
-    function setVisina(v) {
-      state.visina = v;
-      document.getElementById("btn-h-le").className = `btn btn-green ${v === 'le' ? 'active' : ''}`;
-      document.getElementById("btn-h-gt").className = `btn btn-red ${v === 'gt' ? 'active' : ''}`;
-      calculate();
-    }
-
-    function setUdio(u) {
-      state.preklopUdio = u;
-      document.getElementById("btn-udio-le33").className = `btn btn-green ${u === 'le33' ? 'active' : ''}`;
-      document.getElementById("btn-udio-gt33").className = `btn btn-red ${u === 'gt33' ? 'active' : ''}`;
-      calculate();
+      return {
+        forbiddenError,
+        a1,
+        a2,
+        a3,
+        a4,
+        a1a4Anchor,
+        a5Anchor,
+        a5Lap,
+        a6,
+        a7,
+        isMesh,
+        meshLapType,
+        ancG,
+        ancB,
+        lapG,
+        lapB,
+        notes
+      };
     }
 
     function calculate() {
-      if (!dbData) return;
+      const fc = state.fck;
+      const d = state.d;
 
-      const tagGornja = document.getElementById("tag-gornja-vb");
-      const sidDonjaBox = document.getElementById("res-sidrenje-donja-box");
-      const sidGornjaBox = document.getElementById("res-sidrenje-gornja-box");
-      const secPreklopUdio = document.getElementById("sec-preklop-udio");
-      const secInputsGeom = document.getElementById("sec-inputs-geom");
-      const boxGornja = document.getElementById("box-gornja");
+      // Osnovne formule iz Eurokoda:
+      const fctm = 0.3 * Math.pow(fc, 2 / 3);
+      const fctk = 0.7 * fctm;
+      const fctd = fctk / 1.5;
 
-      if (state.visina === 'gt') {
-        boxGornja.className = "zone-box vbii-style";
-        tagGornja.textContent = "(VB II - LOŠE)";
+      // Faktor prečnika šipke η2 = 1 za d <= 32, inače (132 - d) / 100
+      const n2 = d <= 32 ? 1.0 : (132 - d) / 100;
+
+      // Dobri uslovi (η1 = 1.0) i loši uslovi (η1 = 0.7)
+      const fbdGood = 2.25 * 1.0 * n2 * fctd;
+      const fbdBad = 2.25 * 0.7 * n2 * fctd;
+
+      // Osnovna dužina sidrenja lb,rqd = (d / 4) * (fyd / fbd) [mm]
+      const lbRqdGood = (d / 4) * (FYD / fbdGood);
+      const lbRqdBad = (d / 4) * (FYD / fbdBad);
+
+      // Osnovni faktor preklopa (kad napredno nije uključeno)
+      const baseLapFactor = d < 16 ? 1.4 : 2.0;
+
+      updateMeshHeader();
+      updateAdvancedVisibility();
+
+      document.getElementById("concreteInfo").innerHTML = `${state.concreteName} (f<sub>ck</sub> = ${fc} MPa)`;
+      document.getElementById("rebarInfo").textContent = `Odabrano: ${state.selectedLabel}`;
+
+      const errorBanner = document.getElementById("errorBanner");
+
+      if (!state.advanced) {
+        // Osnovni režim rada
+        errorBanner.classList.remove("show");
+        document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>b,rqd</sub>`;
+        document.getElementById("lapFactorLabel").innerHTML = `l<sub>0</sub> (×${baseLapFactor.toFixed(1)})`;
+
+        setCard("anchorGood", "cardAnchorGood", lbRqdGood, false, false);
+        setCard("anchorBad", "cardAnchorBad", lbRqdBad, false, false);
+        setCard("lapGood", "cardLapGood", lbRqdGood * baseLapFactor, false, false);
+        setCard("lapBad", "cardLapBad", lbRqdBad * baseLapFactor, false, false);
       } else {
-        boxGornja.className = "zone-box vbi-style";
-        tagGornja.textContent = "(VB I - DOBRE)";
+        // Napredni režim rada
+        const adv = computeAdvancedModel(d, lbRqdGood, lbRqdBad);
+
+        if (adv.forbiddenError) {
+          errorBanner.textContent = adv.forbiddenError;
+          errorBanner.classList.add("show");
+          document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>bd</sub> (zabranjeno)`;
+          document.getElementById("lapFactorLabel").innerHTML = `l<sub>0</sub> (zabranjeno)`;
+          setCard("anchorGood", "cardAnchorGood", 0, true, false);
+          setCard("anchorBad", "cardAnchorBad", 0, true, false);
+          setCard("lapGood", "cardLapGood", 0, true, false);
+          setCard("lapBad", "cardLapBad", 0, true, false);
+        } else {
+          errorBanner.classList.remove("show");
+          document.getElementById("anchorFormulaLabel").innerHTML = `l<sub>bd</sub> (≥ l<sub>b,min</sub>)`;
+          document.getElementById("lapFactorLabel").innerHTML =
+            adv.isMesh && adv.meshLapType === "two_levels"
+              ? `l<sub>0</sub> (α₇ = ${adv.a7.toFixed(2)})`
+              : `l<sub>0</sub> (α₆ = ${adv.a6.toFixed(2)})`;
+
+          setCard("anchorGood", "cardAnchorGood", adv.ancG.val, false, adv.ancG.isMin);
+          setCard("anchorBad", "cardAnchorBad", adv.ancB.val, false, adv.ancB.isMin);
+          setCard("lapGood", "cardLapGood", adv.lapG.val, false, adv.lapG.isMin);
+          setCard("lapBad", "cardLapBad", adv.lapB.val, false, adv.lapB.isMin);
+        }
+
+        // Prikaz svih alfa koeficijenata u panelu "Napredno"
+        const a6Inactive = adv.isMesh && adv.meshLapType === "two_levels";
+        const a7Inactive = !adv.isMesh || adv.meshLapType !== "two_levels";
+
+        document.getElementById("alphaResults").innerHTML = `
+          <div class="alpha-badge">
+            <span class="a-name">α₁ (oblik)</span>
+            <span class="a-val">${adv.a1.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge">
+            <span class="a-name">α₂ (c<sub>d</sub>)</span>
+            <span class="a-val">${adv.a2.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge ${adv.isMesh ? "inactive" : ""}">
+            <span class="a-name">α₃ (pop. arm.)</span>
+            <span class="a-val">${adv.a3.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge">
+            <span class="a-name">α₄ (zavar.)</span>
+            <span class="a-val">${adv.a4.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge">
+            <span class="a-name">α₅ (pritisak)</span>
+            <span class="a-val">${adv.a5Anchor.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge ${a6Inactive ? "inactive" : ""}">
+            <span class="a-name">α₆ (preklop)</span>
+            <span class="a-val">${adv.a6.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge ${a7Inactive ? "inactive" : ""}">
+            <span class="a-name">α₇ (mreža)</span>
+            <span class="a-val">${adv.a7.toFixed(2)}</span>
+          </div>
+          <div class="alpha-badge total">
+            <span class="a-name">∏α (sidrenje)</span>
+            <span class="a-val">${(adv.a1a4Anchor * adv.a2 * adv.a3 * adv.a5Anchor).toFixed(2)}</span>
+          </div>
+        `;
+
+        const noteEl = document.getElementById("alphaNote");
+        if (adv.notes.length > 0) {
+          noteEl.textContent = adv.notes.join(" ");
+          noteEl.classList.remove("hidden");
+        } else {
+          noteEl.classList.add("hidden");
+        }
       }
 
-      if (state.mode === 'rebar') {
-        sidDonjaBox.style.display = "block"; sidGornjaBox.style.display = "block";
-        secPreklopUdio.style.display = "block"; secInputsGeom.style.display = "grid";
-        calcRebar();
-      } else {
-        sidDonjaBox.style.display = "none"; sidGornjaBox.style.display = "none";
-        secPreklopUdio.style.display = "none"; secInputsGeom.style.display = "none";
-        calcMreza();
+      document.getElementById("paramsBar").innerHTML = `
+        <span><strong>f<sub>ctm</sub></strong> = ${fctm.toFixed(2)} MPa</span>
+        <span><strong>f<sub>ctk</sub></strong> = ${fctk.toFixed(2)} MPa</span>
+        <span><strong>f<sub>ctd</sub></strong> = ${fctd.toFixed(2)} MPa</span>
+        <span><strong>η<sub>2</sub></strong> = ${n2.toFixed(2)}</span>
+        <span><strong>f<sub>bd,dobri</sub></strong> = ${fbdGood.toFixed(2)} MPa</span>
+        <span><strong>f<sub>bd,loši</sub></strong> = ${fbdBad.toFixed(2)} MPa</span>
+      `;
+    }
+
+    function setCard(prefix, cardId, mmExact, isDisabled, isMin) {
+      const card = document.getElementById(cardId);
+      const mainEl = document.getElementById(`${prefix}Main`);
+      const subEl = document.getElementById(`${prefix}Sub`);
+
+      if (isDisabled) {
+        card.classList.add("disabled");
+        mainEl.textContent = "Nije dozvoljeno";
+        subEl.textContent = "—";
+        card.dataset.copyVal = "";
+        return;
       }
+
+      card.classList.remove("disabled");
+      const cmRounded = Math.round(mmExact / 10);
+      const cmExact = (mmExact / 10).toFixed(1);
+      mainEl.textContent = `${cmRounded} cm`;
+      subEl.textContent = `${cmExact} cm${isMin ? " (min)" : ""}`;
+      card.dataset.copyVal = cmRounded;
     }
 
-    function calcRebar() {
-      const fi = state.fi;
-      const fiStr = fi.toString();
-      const beton = state.beton;
-      const c1 = parseFloat(document.getElementById("inp-c1").value) || 0;
-      const a = parseFloat(document.getElementById("inp-a").value) || 0;
-
-      const c1_req = 4 * fi; const a_req = 8 * fi;
-      const isGeomGood = (a >= a_req && c1 >= c1_req);
-      const geomKey = isGeomGood ? "povoljno" : "nepovoljno";
-
-      document.getElementById("geom-status").innerHTML = 
-        `Svijetli razmak: <b>${a}mm</b> (potrebno ≥${a_req}mm) | Zaštitni sloj: <b>${c1}mm</b> (potrebno ≥${c1_req}mm) &rarr; ` +
-        (isGeomGood ? `<span style="color:#16a34a">Povoljna geometrija (a ≥ 8∅ i c₁ ≥ 4∅)</span>` : `<span style="color:#dc2626">Nepovoljna geometrija (a < 8∅ ili c₁ < 4∅)</span>`);
-
-      // 1. Sidrenje šipki
-      const sidBetonObj = dbData.sidrenje?.[beton] || {};
-      const sidVB1 = sidBetonObj.VB1?.[fiStr] ?? "-";
-      const sidVB2 = sidBetonObj.VB2?.[fiStr] ?? "-";
-
-      document.getElementById("val-sid-donja").textContent = sidVB1;
-      document.getElementById("val-sid-gornja").textContent = (state.visina === 'gt') ? sidVB2 : sidVB1;
-
-      // 2. Preklop šipki
-      const udioKey = (state.preklopUdio === 'le33') ? "leq33" : "gt33";
-      const prkBetonObj = dbData.preklop_sipke?.[beton] || {};
-      const prkUdioObj = prkBetonObj[udioKey] || {};
-      const prkGeomObj = prkUdioObj[geomKey] || {};
-
-      const prkVB1 = prkGeomObj.VB1?.[fiStr] ?? "-";
-      const prkVB2 = prkGeomObj.VB2?.[fiStr] ?? "-";
-
-      const prkDonja = prkVB1;
-      const prkGornja = (state.visina === 'gt') ? prkVB2 : prkVB1;
-
-      document.getElementById("val-prk-donja").innerHTML = `<span>${prkDonja}</span> <span class="res-unit">cm</span>`;
-      document.getElementById("val-prk-gornja").innerHTML = `<span>${prkGornja}</span> <span class="res-unit">cm</span>`;
-
-      renderRebarTable({ vb1: sidVB1, vb2: sidVB2 }, prkBetonObj, isGeomGood);
+    let toastTimer;
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 1300);
     }
 
-    function calcMreza() {
-      const mreza = state.mreza;
-      const beton = state.beton;
-      const isQ = mreza.startsWith("Q");
-
-      const mrzaBetonObj = dbData.preklop_mreze?.[beton] || {};
-      const podI = mrzaBetonObj.podrucje_I || {};
-      const podII = mrzaBetonObj.podrucje_II || {};
-
-      const poduzni_I = podI.nosivi_poduzni?.[mreza] ?? "-";
-      const poprecni_I = podI[isQ ? "nosivi_poprecni" : "razdelni_poprecni"]?.[mreza] ?? "-";
-
-      const poduzni_II = podII.nosivi_poduzni?.[mreza] ?? "-";
-      const poprecni_II = podII[isQ ? "nosivi_poprecni" : "razdelni_poprecni"]?.[mreza] ?? "-";
-
-      const isVB2 = (state.visina === 'gt');
-
-      const poduzni_donja = poduzni_I;
-      const poprecni_donja = poprecni_I;
-
-      const poduzni_gornja = isVB2 ? poduzni_II : poduzni_I;
-      const poprecni_gornja = isVB2 ? poprecni_II : poprecni_I;
-
-      const poprecniLabel = isQ ? "Poprečni (nosivi)" : "Poprečni (razdelni)";
-
-      document.getElementById("val-prk-donja").innerHTML = 
-        `<div style="font-size:0.92rem; font-weight:800;">Podužni: <b>${poduzni_donja}</b> <span class="res-unit">cm</span></div>` +
-        `<div class="mreza-subval">${poprecniLabel}: <b>${poprecni_donja}</b> <span class="res-unit">cm</span></div>`;
-
-      document.getElementById("val-prk-gornja").innerHTML = 
-        `<div style="font-size:0.92rem; font-weight:800;">Podužni: <b>${poduzni_gornja}</b> <span class="res-unit">cm</span></div>` +
-        `<div class="mreza-subval">${poprecniLabel}: <b>${poprecni_gornja}</b> <span class="res-unit">cm</span></div>`;
-
-      renderMrezaTable(poduzni_I, poprecni_I, poduzni_II, poprecni_II, isQ);
-    }
-
-    function renderRebarTable(sidData, prkBetonObj, isGeomGood) {
-      const fi = state.fi; 
-      const fiStr = fi.toString();
-      const beton = state.beton;
-
-      const le33_ge = prkBetonObj.leq33?.povoljno || {};
-      const le33_lt = prkBetonObj.leq33?.nepovoljno || {};
-      const gt33_ge = prkBetonObj.gt33?.povoljno || {};
-      const gt33_lt = prkBetonObj.gt33?.nepovoljno || {};
-
-      const hlSid1 = (state.visina === 'le');
-      const hlSid2 = (state.visina === 'gt');
-
-      const hlP1 = (state.preklopUdio === 'le33' && isGeomGood && state.visina === 'le');
-      const hlP2 = (state.preklopUdio === 'le33' && isGeomGood && state.visina === 'gt');
-      const hlP3 = (state.preklopUdio === 'le33' && !isGeomGood && state.visina === 'le');
-      const hlP4 = (state.preklopUdio === 'le33' && !isGeomGood && state.visina === 'gt');
-      const hlP5 = (state.preklopUdio === 'gt33' && isGeomGood && state.visina === 'le');
-      const hlP6 = (state.preklopUdio === 'gt33' && isGeomGood && state.visina === 'gt');
-      const hlP7 = (state.preklopUdio === 'gt33' && !isGeomGood && state.visina === 'le');
-      const hlP8 = (state.preklopUdio === 'gt33' && !isGeomGood && state.visina === 'gt');
-
-      let html = `
-        <table>
-          <thead>
-            <tr>
-              <th rowspan="4">Marka<br>betona</th>
-              <th rowspan="4">Prečnik<br>∅ [mm]</th>
-              <th colspan="2" rowspan="3">Potrebna dužina sidrenja<br>l<sub>b,rqd</sub> [cm]</th>
-              <th colspan="8">Potrebna dužina preklopa armature l<sub>0</sub> [cm]</th>
-            </tr>
-            <tr>
-              <th colspan="4">Udio preklopljenih šipki ≤ 33%</th>
-              <th colspan="4">Udio preklopljenih šipki > 33%</th>
-            </tr>
-            <tr>
-              <th colspan="2">a ≥ 8∅ i c₁ ≥ 4∅</th>
-              <th colspan="2">a < 8∅ ili c₁ < 4∅</th>
-              <th colspan="2">a ≥ 8∅ i c₁ ≥ 4∅</th>
-              <th colspan="2">a < 8∅ ili c₁ < 4∅</th>
-            </tr>
-            <tr>
-              <th>VB I</th>
-              <th>VB II</th>
-              <th>VB I</th>
-              <th>VB II</th>
-              <th>VB I</th>
-              <th>VB II</th>
-              <th>VB I</th>
-              <th>VB II</th>
-              <th>VB I</th>
-              <th>VB II</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><b>${beton}</b></td>
-              <td><b>∅ ${fi}</b></td>
-              <td class="${hlSid1 ? 'hl-cell' : ''}">${sidData.vb1}</td>
-              <td class="${hlSid2 ? 'hl-cell' : ''}">${sidData.vb2}</td>
-              <td class="${hlP1 ? 'hl-cell' : ''}">${le33_ge.VB1?.[fiStr] ?? "-"}</td>
-              <td class="${hlP2 ? 'hl-cell' : ''}">${le33_ge.VB2?.[fiStr] ?? "-"}</td>
-              <td class="${hlP3 ? 'hl-cell' : ''}">${le33_lt.VB1?.[fiStr] ?? "-"}</td>
-              <td class="${hlP4 ? 'hl-cell' : ''}">${le33_lt.VB2?.[fiStr] ?? "-"}</td>
-              <td class="${hlP5 ? 'hl-cell' : ''}">${gt33_ge.VB1?.[fiStr] ?? "-"}</td>
-              <td class="${hlP6 ? 'hl-cell' : ''}">${gt33_ge.VB2?.[fiStr] ?? "-"}</td>
-              <td class="${hlP7 ? 'hl-cell' : ''}">${gt33_lt.VB1?.[fiStr] ?? "-"}</td>
-              <td class="${hlP8 ? 'hl-cell' : ''}">${gt33_lt.VB2?.[fiStr] ?? "-"}</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-      document.getElementById("table-output").innerHTML = html;
-    }
-
-    function renderMrezaTable(poduzni_I, poprecni_I, poduzni_II, poprecni_II, isQ) {
-      const isVB2 = (state.visina === 'gt');
-      const poprecniLabel = isQ ? "Poprečni pravac (nosivi)" : "Poprečni pravac (razdelni)";
-
-      let html = `
-        <table>
-          <thead>
-            <tr>
-              <th>Mreža</th>
-              <th>Pravac armature</th>
-              <th>Marka Betona</th>
-              <th>Preklop l<sub>0</sub> [cm] (Dobre uslove - VB I)</th>
-              <th>Preklop l<sub>0</sub> [cm] (Loši uslovi - VB II)</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td rowspan="2"><b>${state.mreza}</b></td>
-              <td><b>Podužni pravac (nosivi)</b></td>
-              <td><b>${state.beton}</b></td>
-              <td class="${!isVB2 ? 'hl-cell' : ''}">${poduzni_I}</td>
-              <td class="${isVB2 ? 'hl-cell' : ''}">${poduzni_II}</td>
-            </tr>
-            <tr>
-              <td><b>${poprecniLabel}</b></td>
-              <td><b>${state.beton}</b></td>
-              <td class="${!isVB2 ? 'hl-cell' : ''}">${poprecni_I}</td>
-              <td class="${isVB2 ? 'hl-cell' : ''}">${poprecni_II}</td>
-            </tr>
-          </tbody>
-        </table>
-      `;
-      document.getElementById("table-output").innerHTML = html;
-    }
+    initUI();
   </script>
 </body>
 </html>
